@@ -1,8 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PostService } from './post.service';
 import { getModelToken } from '@nestjs/mongoose';
-import { Post } from './post.model';
+import { Post } from '../database/post.model';
 import { Model, FilterQuery } from 'mongoose';
+import { POST_MODEL } from '../database/database.constants';
+
 
 describe('PostService', () => {
   let service: PostService;
@@ -13,7 +15,7 @@ describe('PostService', () => {
       providers: [
         PostService,
         {
-          provide: getModelToken('posts'),
+          provide: POST_MODEL,
           useValue: {
             new: jest.fn(),
             constructor: jest.fn(),
@@ -33,7 +35,7 @@ describe('PostService', () => {
     }).compile();
 
     service = module.get<PostService>(PostService);
-    model = module.get<Model<Post>>(getModelToken('posts'));
+    model = module.get<Model<Post>>(POST_MODEL);
   });
 
   it('should be defined', () => {

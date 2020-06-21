@@ -2,7 +2,7 @@ import { of, Observable } from 'rxjs';
 import { CreatePostDto } from './create-post.dto';
 import { UpdatePostDto } from './update-post.dto';
 import { PostService } from './post.service';
-import { Post } from './post.model';
+import { Post } from '../database/post.model';
 
 // To unite the method signature of the mocked PostServiceStub and PostService,
 // use `Pick<T, key of T>` instead of writing an extra interface.

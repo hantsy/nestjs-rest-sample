@@ -1,12 +1,19 @@
-import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
+import {
+  Inject,
+  Injectable,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { Model } from 'mongoose';
-import { User } from './user.model';
+import { User } from '../database/user.model';
+import { USER_MODEL } from '../database/database.constants';
 
 @Injectable()
 export class UserDataInitializerService
   implements OnModuleInit, OnModuleDestroy {
-  constructor(@InjectModel('users') private userModel: Model<User>) {}
+  constructor(@Inject(USER_MODEL) private userModel: Model<User>) {
+    //console.log(`userModel in UserDataInitializerService:${userModel}`);
+  }
   onModuleInit(): void {
     console.log('(UserModule) is initialized...');
     this.userModel

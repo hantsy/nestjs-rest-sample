@@ -1,14 +1,15 @@
-import { Injectable } from '@nestjs/common';
-import { Post } from './post.model';
+import { Injectable, Inject } from '@nestjs/common';
+import { Post } from '../database/post.model';
 import { from, Observable } from 'rxjs';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { CreatePostDto } from './create-post.dto';
 import { UpdatePostDto } from './update-post.dto';
+import { POST_MODEL } from '../database/database.constants';
 
 @Injectable()
 export class PostService {
-  constructor(@InjectModel('posts') private postModel: Model<Post>) {}
+  constructor(@Inject(POST_MODEL) private postModel: Model<Post>) {}
 
   findAll(keyword?: string, skip = 0, limit = 10): Observable<Post[]> {
     if (keyword) {

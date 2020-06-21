@@ -5,7 +5,7 @@ import { CreatePostDto } from './create-post.dto';
 import { UpdatePostDto } from './update-post.dto';
 import { of, Observable } from 'rxjs';
 import { mock, verify, instance, anyString, anyNumber, when } from 'ts-mockito';
-import { Post } from './post.model';
+import { Post } from '../database/post.model';
 import { PostServiceStub } from './post.service.stub';
 
 describe('Post Controller', () => {

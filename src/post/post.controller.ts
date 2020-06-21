@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { PostService } from './post.service';
-import { Post as BlogPost } from './post.model';
+import { Post as BlogPost } from '../database/post.model';
 import { UpdatePostDto } from './update-post.dto';
 import { CreatePostDto } from './create-post.dto';
 

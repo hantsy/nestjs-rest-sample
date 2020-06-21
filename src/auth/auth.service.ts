@@ -3,7 +3,7 @@ import { UserService } from '../user/user.service';
 import { JwtService } from '@nestjs/jwt';
 import { map } from 'rxjs/operators';
 import { Observable, of, from } from 'rxjs';
-import { User } from 'src/user/user.model';
+import { User } from 'src/database/user.model';
 
 @Injectable()
 export class AuthService {
@@ -25,9 +25,15 @@ export class AuthService {
   }
 
   login(user: Partial<User>): Observable<any> {
-    const payload = { sub: user.username, email: user.email };
+    const payload = {
+      sub: user.username,
+      email: user.email,
+      roles: user.roles,
+    };
     return from(this.jwtService.signAsync(payload)).pipe(
-      map(access_token => { access_token }),
+      map(access_token => {
+        access_token;
+      }),
     );
   }
 }
