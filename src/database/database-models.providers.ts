@@ -1,12 +1,12 @@
 import { Connection } from 'mongoose';
-import { Comment, createCommentModel } from './comment.model';
+import { createCommentModel } from './comment.model';
 import {
   COMMENT_MODEL,
   DATABASE_CONNECTION,
   POST_MODEL,
   USER_MODEL,
 } from './database.constants';
-import { Post, createPostModel } from './post.model';
+import { createPostModel } from './post.model';
 import { createUserModel } from './user.model';
 
 export const databaseModelsProviders = [

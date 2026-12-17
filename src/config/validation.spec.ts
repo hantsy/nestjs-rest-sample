@@ -130,7 +130,7 @@ describe('validationSchema', () => {
     });
 
     it('should fail if SENDGRID_API_KEY is missing', () => {
-      const { SENDGRID_API_KEY, ...env } = baseEnv;
+      const { SENDGRID_API_KEY: _omit, ...env } = baseEnv;
       const result = validationSchema.safeParse(env);
       expect(result.success).toBe(false);
     });

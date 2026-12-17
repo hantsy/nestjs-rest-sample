@@ -17,7 +17,6 @@ import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './guard/local-auth.guard';
 import type { AuthenticatedRequest } from './interface/authenticated-request.interface';
-import { loginResponseSchema } from './dto/login-response.dto';
 import { refreshTokenSchema } from './dto/refresh-token.dto';
 import type { LoginResponseDto } from './dto/login-response.dto';
 import type { RefreshTokenDto } from './dto/refresh-token.dto';
@@ -51,7 +50,6 @@ export class AuthController {
    */
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
-  @ApiBody({ schema: refreshTokenSchema })
   @ApiOkResponse({
     description: 'Tokens refreshed successfully.',
   })

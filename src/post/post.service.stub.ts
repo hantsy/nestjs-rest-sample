@@ -62,7 +62,9 @@ export class PostServiceStub implements Pick<PostService, keyof PostService> {
   }
 
   deleteAll(): Observable<any> {
-    throw new Error('Method not implemented.');
+    this.posts = [];
+    this.comments = [];
+    return of({ acknowledged: true, deletedCount: 0 });
   }
 
   createCommentFor(

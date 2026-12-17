@@ -34,7 +34,7 @@ export class AuthService {
           }),
       ),
       mergeMap((user) => {
-        const { _id, password, username, email, roles } = user;
+        const { _id, username, email, roles } = user;
         return user.comparePassword(pass).pipe(
           map((m) => {
             if (m) {

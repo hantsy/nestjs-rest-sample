@@ -1,6 +1,6 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { EMPTY, from, Observable, of, throwError } from 'rxjs';
-import { mergeMap, tap, throwIfEmpty, catchError, map } from 'rxjs/operators';
+import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { EMPTY, from, Observable, of } from 'rxjs';
+import { catchError, map, mergeMap, throwIfEmpty } from 'rxjs/operators';
 import { RoleType } from '../shared/enum/role-type.enum';
 import { USER_MODEL } from '../database/database.constants';
 import { User, UserMethods } from '../database/user.model';
@@ -10,6 +10,8 @@ import { RegisterDto } from './register.dto';
 
 @Injectable()
 export class UserService {
+  private readonly logger = new Logger(UserService.name);
+
   constructor(
     @Inject(USER_MODEL) private readonly userModel: UserModel,
     private readonly sendgridService: SendgridService,
@@ -45,63 +47,41 @@ export class UserService {
     );
   }
 
+  /**
+   * Creates the user and sends a welcome email. Delivery is best-effort: a
+   * SendGrid failure is logged and swallowed so registration still emits the
+   * created user. Database creation errors propagate unchanged.
+   *
+   * SendGrid manages its own email templates, so in a real deployment prefer a
+   * `templateId` over inline text/html. For a microservice, publish this to a
+   * message broker and let a separate consumer send the mail.
+   */
   register(data: RegisterDto): Observable<User> {
-    // Simply here we can send a verification email to the new registered user
-    // by calling SendGrid directly.
-    //
-    // In a microservice application, you can send this msg to a message broker
-    // then subsribe it in antoher (micro)service and send the emails.
+    const created = from(
+      this.userModel.create({
+        ...data,
+        roles: [RoleType.USER],
+      }),
+    );
 
-    // Use base64 to genrate a random string
-    // const randomCode = btoa(Math.random().toString()).slice(0, 4);
-    // console.log(`random code:${randomCode}`);
-
-    // const created = this.userModel.create({
-    //   ...data,
-    //   verified: false,
-    //   verifyCode: randomCode,
-    //   roles: [RoleType.USER]
-    // });
-
-    //  Sendgrid can manage email templates, use an existing template is more reasonable.
-    //
-    // const msg = {
-    //   to: data.email,
-    //   from: 'no-reply@example.com', // Use the email address or domain you verified above
-    //   subject: 'Welcome to Nestjs Sample',
-    //   text: `verification code:${randomCode}`,
-    //   html: `<strong>verification code:${randomCode}</strong>`,
-    // };
-    // this.sendgridService.send(msg)
-    //   .subscribe({
-    //     next: data => console.log(`${data}`),
-    //     error: error => console.log(`${error}`)
-    //   });
-
-    const created = this.userModel.create({
-      ...data,
-      roles: [RoleType.USER],
-    });
-
-    return from(created);
-
-    // const msg = {
-    //   from: 'hantsy@gmail.com', // Use the email address or domain you verified above
-    //   subject: 'Welcome to Nestjs Sample',
-    //   templateId: "d-cc6080999ac04a558d632acf2d5d0b7a",
-    //   personalizations: [
-    //     {
-    //       to: data.email,
-    //       dynamicTemplateData: { name: data.firstName + ' ' + data.lastName },
-    //     }
-    //   ]
-
-    // };
-    // return this.sendgridService.send(msg).pipe(
-    //   catchError(err=>of(`sending email failed:${err}`)),
-    //   tap(data => console.log(data)),
-    //   mergeMap(data => from(created)),
-    // );
+    return created.pipe(
+      mergeMap((user) =>
+        this.sendgridService
+          .send({
+            to: data.email,
+            subject: 'Welcome to Nestjs Sample',
+            text: `Welcome, ${data.firstName} ${data.lastName}!`,
+            html: `<strong>Welcome, ${data.firstName} ${data.lastName}!</strong>`,
+          })
+          .pipe(
+            catchError((err: unknown) => {
+              this.logger.error(`sending welcome email failed: ${String(err)}`);
+              return of(null);
+            }),
+            map(() => user),
+          ),
+      ),
+    );
   }
 
   /**
