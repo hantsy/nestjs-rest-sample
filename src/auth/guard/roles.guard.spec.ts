@@ -1,9 +1,7 @@
-import { ExecutionContext } from '@nestjs/common';
-import { HttpArgumentsHost } from '@nestjs/common/interfaces';
+import { ExecutionContext, HttpArgumentsHost } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
 import { RoleType } from '../../shared/enum/role-type.enum';
-import { HAS_ROLES_KEY } from '../auth.constants';
 import { AuthenticatedRequest } from '../interface/authenticated-request.interface';
 import { RolesGuard } from './roles.guard';
 
@@ -101,7 +99,7 @@ describe('RolesGuard', () => {
     } as AuthenticatedRequest;
     const context = createMockExecutionContext();
     const httpArgsHost = createMockHttpArgumentsHost({
-      getRequest: () => request,
+      getRequest: vi.fn().mockReturnValue(request),
     });
     (context.switchToHttp as ReturnType<typeof vi.fn>).mockImplementation(
       () => httpArgsHost,
@@ -159,7 +157,7 @@ describe('RolesGuard(vi.fn)', () => {
     } as AuthenticatedRequest;
     const context = createMockExecutionContext();
     const httpArgsHost = createMockHttpArgumentsHost({
-      getRequest: () => request,
+      getRequest: vi.fn().mockReturnValue(request),
     });
     (context.switchToHttp as ReturnType<typeof vi.fn>).mockImplementation(
       () => httpArgsHost,

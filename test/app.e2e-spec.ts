@@ -1,16 +1,26 @@
 import { INestApplication, StandardSchemaValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import mongoose from 'mongoose';
+import { of } from 'rxjs';
 import request from 'supertest';
 import { AppModule } from './../src/app.module';
+import { SendgridService } from './../src/sendgrid/sendgrid.service';
 
 describe('API endpoints testing (e2e)', () => {
   let app: INestApplication;
+  let sendgridMock: { send: ReturnType<typeof vi.fn> };
 
   beforeAll(async () => {
+    // Registration sends a welcome email. Without this override the suite would
+    // hit the real SendGrid API with the dummy key from vitest.e2e.config.ts.
+    sendgridMock = { send: vi.fn().mockReturnValue(of([{}, {}] as any)) };
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(SendgridService)
+      .useValue(sendgridMock)
+      .compile();
 
     app = moduleFixture.createNestApplication();
     app.enableShutdownHooks();
@@ -55,6 +65,8 @@ describe('API endpoints testing (e2e)', () => {
         lastName: 'Bai',
       });
       expect(res.status).toBe(201);
+      // Proves the override is load-bearing and the welcome mail is attempted.
+      expect(sendgridMock.send).toHaveBeenCalledTimes(1);
     });
   });
 

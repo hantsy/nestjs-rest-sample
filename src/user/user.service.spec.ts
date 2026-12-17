@@ -1,5 +1,6 @@
+import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { lastValueFrom, of } from 'rxjs';
+import { lastValueFrom, of, throwError } from 'rxjs';
 
 import { USER_MODEL } from '../database/database.constants';
 import { User, UserModel } from '../database/user.model';
@@ -51,18 +52,6 @@ describe('UserService', () => {
       password: 'mysecret',
     };
 
-    const msg = {
-      from: 'service@example.com', // Use the email address or domain you verified above
-      subject: 'Welcome to Nestjs Sample',
-      templateId: 'welcome',
-      personalizations: [
-        {
-          to: 'hantsy@example.com',
-          dynamicTemplateData: { name: 'hantsy bai' },
-        },
-      ],
-    };
-
     const saveSpy = vi.spyOn(model, 'create').mockImplementation(() =>
       Promise.resolve({
         _id: '123',
@@ -70,7 +59,7 @@ describe('UserService', () => {
       } as any),
     );
 
-    vi.spyOn(sendgrid, 'send').mockImplementation(() => {
+    const sendSpy = vi.spyOn(sendgrid, 'send').mockImplementation(() => {
       return of([{} as any, {}] as [any, {}]);
     });
 
@@ -80,8 +69,36 @@ describe('UserService', () => {
       roles: [RoleType.USER],
     });
     expect(result._id).toBeDefined();
-    //expect(sendSpy).toBeCalledWith(msg);
-    //expect(pipeSpy).toBeCalled();
+    expect(sendSpy).toHaveBeenCalledTimes(1);
+    expect(sendSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ to: sampleData.email }),
+    );
+  });
+
+  it('register still succeeds when sending the welcome email fails', async () => {
+    vi.spyOn(model, 'create').mockImplementation(() =>
+      Promise.resolve({ _id: '123', username: 'hantsy' } as any),
+    );
+    const errorSpy = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => {});
+
+    vi.spyOn(sendgrid, 'send').mockReturnValue(
+      throwError(() => new Error('sendgrid unreachable')),
+    );
+
+    const result = await lastValueFrom(
+      service.register({
+        username: 'hantsy',
+        email: 'hantsy@example.com',
+        firstName: 'hantsy',
+        lastName: 'bai',
+        password: 'mysecret',
+      }),
+    );
+
+    expect(result._id).toBe('123');
+    expect(errorSpy).toHaveBeenCalledTimes(1);
   });
 
   it('findByUsername should return user', async () => {

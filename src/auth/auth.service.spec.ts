@@ -224,7 +224,9 @@ describe('AuthService', () => {
         } as unknown as User & UserMethods),
       );
 
-      const data = await lastValueFrom(service.validateUser('test', 'password'));
+      const data = await lastValueFrom(
+        service.validateUser('test', 'password'),
+      );
       expect(data).toEqual({
         id: 'userid',
         username: 'test',
@@ -312,9 +314,9 @@ describe('AuthService', () => {
       const signError = new Error('signing failed');
       vi.spyOn(jwtService, 'signAsync').mockRejectedValue(signError);
 
-      await expect(
-        lastValueFrom(service.refreshToken('valid')),
-      ).rejects.toBe(signError);
+      await expect(lastValueFrom(service.refreshToken('valid'))).rejects.toBe(
+        signError,
+      );
     });
   });
 });
