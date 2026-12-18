@@ -1,0 +1,33 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { AppService } from './app.service';
+import { LoggerService } from './logger/logger.service';
+
+describe('AppService', () => {
+  let logger: LoggerService;
+  let service: AppService;
+
+  beforeEach(async () => {
+    const app: TestingModule = await Test.createTestingModule({
+      providers: [
+        AppService,
+        {
+          provide: 'LoggerServiceAppService',
+          useValue: { log: vi.fn() },
+        },
+      ],
+    }).compile();
+
+    service = app.get<AppService>(AppService);
+    logger = app.get<LoggerService>('LoggerServiceAppService');
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+
+  it('getHello should return greeting and log it', () => {
+    const result = service.getHello();
+    expect(result).toEqual('Hello World!');
+    expect(logger.log).toHaveBeenCalledWith('Hello World');
+  });
+});

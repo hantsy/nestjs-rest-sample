@@ -43,6 +43,26 @@ services:
     networks:
       - backend
 
+  # Optional: run the Prisma/PostgreSQL API (feature-parity variant).
+  # Published on 3001 so both variants can run side by side.
+  server-prisma:
+    build:
+      context: ./server-prisma
+    profiles: ['apps']
+    environment:
+      DATABASE_URL: 'postgresql://postgres:password@postgres:5432/nestjs_prisma_sample?schema=public'
+      JWT_SECRET_KEY: 'change-me-in-production-please'
+      JWT_REFRESH_SECRET_KEY: 'change-me-too-in-production'
+      SENDGRID_API_KEY: 'SG.not-a-real-key'
+      SEED_DATABASE: 'true'
+      PORT: '3000'
+    ports:
+      - '3001:3000'
+    depends_on:
+      - postgres
+    networks:
+      - backend
+
 volumes:
   mongodata:
   pgdata:

@@ -146,3 +146,91 @@ updates:
     # real upgrades that deserve a reviewable PR even when they need work. Every
     # dependency in this repo other than typescript is already at its latest
     # published major.
+
+  # The Prisma/PostgreSQL NestJS API (feature-parity variant of /server).
+  - package-ecosystem: npm
+    directory: '/server-prisma'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 10
+    versioning-strategy: increase-if-necessary
+    labels:
+      - 'dependencies'
+      - 'npm'
+
+    # Same scheme as /server; the ORM driver stack (prisma CLI, client, adapter
+    # and the pg driver) is grouped together because they only upgrade in lock
+    # step. Order matters: a dependency is claimed by the first group whose
+    # patterns match it, so the narrow groups precede the catch-all `types`.
+    groups:
+      nestjs:
+        applies-to: version-updates
+        patterns:
+          - '@nestjs/*'
+          - 'rxjs'
+          - 'reflect-metadata'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+      # Prisma ORM, its adapter and the PostgreSQL driver.
+      prisma:
+        applies-to: version-updates
+        patterns:
+          - 'prisma'
+          - '@prisma/*'
+          - 'pg'
+          - '@types/pg'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+      # Test runner and HTTP assertion stack.
+      testing:
+        applies-to: version-updates
+        patterns:
+          - 'vitest'
+          - '@vitest/*'
+          - 'supertest'
+          - '@types/supertest'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+      # Authentication stack: strategies and their password hashing.
+      auth:
+        applies-to: version-updates
+        patterns:
+          - 'passport'
+          - 'passport-*'
+          - '@types/passport-*'
+          - 'bcrypt'
+          - '@types/bcrypt'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+      # Remaining @types packages (@types/node, @types/express, ...). The types
+      # already owned by a narrower group above are excluded here so intent is
+      # explicit rather than dependent on ordering alone.
+      types:
+        applies-to: version-updates
+        patterns:
+          - '@types/*'
+        exclude-patterns:
+          - '@types/passport-*'
+          - '@types/bcrypt'
+          - '@types/supertest'
+          - '@types/pg'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+    # Majors blocked by peer ranges (same rationale as /server):
+    # @nestjs/swagger peers typescript "^5.5.0 || ^6.0.0", so TS 7 is rejected
+    # by the peer graph. REMOVE the rule the moment its blocker is lifted.
+    # Prisma 8 is an RC, not a published major -- no ignore needed; dependabot
+    # does not propose prereleases.
+    ignore:
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']

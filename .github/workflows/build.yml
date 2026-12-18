@@ -21,9 +21,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # One job per independent project. Add 'server-prisma' and 'client' here as
-        # those folders land; nothing else in this workflow needs to change.
-        project: [server]
+        # One job per independent project. Add 'client' here when that folder
+        # lands; nothing else in this workflow needs to change.
+        project: [server, server-prisma]
 
     defaults:
       run:
@@ -49,6 +49,17 @@ jobs:
 
       # Install dependencies and run the unit suite with coverage
       - run: npm install --registry=https://registry.npmjs.org
+
+      # The generated Prisma client is not committed, and specs import the
+      # runtime Role enum from it, so it has to exist before the build/test.
+      # DATABASE_URL must be defined even for `generate` because
+      # prisma.config.ts resolves env('DATABASE_URL') at config load time.
+      - name: Generate Prisma client
+        if: matrix.project == 'server-prisma'
+        env:
+          DATABASE_URL: 'postgresql://postgres:password@localhost:5433/nestjs_prisma_sample?schema=public'
+        run: npx prisma generate
+
       - run: npm run test:cov
 
       - name: Upload test results to Codecov

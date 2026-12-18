@@ -9,7 +9,9 @@
     "format": "prettier --write \"server/{src,test}/**/*.ts\"",
     "build:server": "npm --prefix server run build",
     "test:server": "npm --prefix server run test",
-    "test:e2e:server": "npm --prefix server run test:e2e"
+    "test:e2e:server": "npm --prefix server run test:e2e",
+    "build:prisma": "npm --prefix server-prisma run build",
+    "test:prisma": "npm --prefix server-prisma run test"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
