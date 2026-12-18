@@ -1,16 +1,27 @@
 version: 2
 updates:
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: 'github-actions'
+    directory: '/'
     schedule:
-      interval: "weekly"
+      interval: 'weekly'
+    # All action updates arrive as a single minor/patch PR instead of one per
+    # action. Major action bumps stay as individual PRs.
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
+
   - package-ecosystem: npm
-    directory: "/"
+    directory: '/'
     schedule:
-      interval: "weekly"
-#     schedule:
-#       interval: "daily"
-#       time: "21:00"
+      interval: 'weekly'
+    #     schedule:
+    #       interval: "daily"
+    #       time: "21:00"
     open-pull-requests-limit: 10
     # Increase the version requirements
     # only when required
@@ -20,5 +31,79 @@ updates:
     #assignees:
     #  - "hantsy"
     labels:
-      - "dependencies"
-      - "npm"
+      - 'dependencies'
+      - 'npm'
+
+    # Grouping rules below only match minor/patch, so every MAJOR bump still
+    # opens its own PR and gets reviewed on its own. Order matters: a dependency
+    # is claimed by the first group whose patterns match it, so the narrow,
+    # semantic groups are listed before the catch-all `types` group.
+    groups:
+      # The Nest platform itself. rxjs and reflect-metadata are pinned to
+      # Nest's peer ranges, so they move with it. Covers both the runtime
+      # packages and the dev-only cli/schematics/testing.
+      nestjs:
+        applies-to: version-updates
+        patterns:
+          - '@nestjs/*'
+          - 'rxjs'
+          - 'reflect-metadata'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+      # Test runner and HTTP assertion stack.
+      testing:
+        applies-to: version-updates
+        patterns:
+          - 'vitest'
+          - '@vitest/*'
+          - 'supertest'
+          - '@types/supertest'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+      # Authentication stack: strategies and their password hashing.
+      auth:
+        applies-to: version-updates
+        patterns:
+          - 'passport'
+          - 'passport-*'
+          - '@types/passport-*'
+          - 'bcrypt'
+          - '@types/bcrypt'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+      # Compiler, bundler and lint/format toolchain.
+      tooling:
+        applies-to: version-updates
+        patterns:
+          - 'typescript'
+          - '@rspack/*'
+          - 'webpack-node-externals'
+          - 'oxlint'
+          - 'prettier'
+          - 'husky'
+          - 'rimraf'
+          - '@commitlint/*'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+      # Remaining @types packages (@types/node, @types/express, ...). The types
+      # already owned by a narrower group above are excluded here so intent is
+      # explicit rather than dependent on ordering alone.
+      types:
+        applies-to: version-updates
+        patterns:
+          - '@types/*'
+        exclude-patterns:
+          - '@types/passport-*'
+          - '@types/bcrypt'
+          - '@types/supertest'
+        update-types:
+          - 'minor'
+          - 'patch'
