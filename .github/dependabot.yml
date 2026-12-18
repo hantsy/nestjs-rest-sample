@@ -107,3 +107,20 @@ updates:
         update-types:
           - 'minor'
           - 'patch'
+
+    # ---- Majors blocked by peer ranges ------------------------------------
+    # Only suppresses MAJORS; minor/patch keep flowing. REMOVE the rule the
+    # moment its blocker is lifted -- a stale ignore silently hides a genuinely
+    # available upgrade.
+    ignore:
+      # @nestjs/swagger@12.1.3 peers typescript "^5.5.0 || ^6.0.0", so TS 7 is
+      # rejected by the peer graph. Verified during #2691, where this is exactly
+      # why the repo stayed on ^6.0.3 while 7.0.2 was already published.
+      # Re-check when @nestjs/swagger (or @nestjs/cli) ships a ^7 range.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+
+    # Not ignored: @nestjs/*, mongoose, helmet, zod and friends. Their majors are
+    # real upgrades that deserve a reviewable PR even when they need work. Every
+    # dependency in this repo other than typescript is already at its latest
+    # published major.
