@@ -1,0 +1,49 @@
+<section class="mx-auto max-w-xl space-y-4 py-6">
+  @if (loading()) {
+    <p class="text-sm text-slate-500">Loading user…</p>
+  } @else if (error()) {
+    <p class="rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+      {{ error() }}
+    </p>
+  } @else if (user(); as data) {
+    <header class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+      <h1 class="text-2xl font-semibold text-slate-900">{{ data.username }}</h1>
+      @if (data.name && data.name.trim()) {
+        <p class="mt-1 text-sm text-slate-500">{{ data.name }}</p>
+      }
+      <p class="mt-1 text-sm text-slate-500">{{ data.email }}</p>
+      @if (data.roles) {
+        <p class="mt-2">
+          @for (role of data.roles; track role) {
+            <span class="mr-1 rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{
+              role
+            }}</span>
+          }
+        </p>
+      }
+      @if (data.createdAt) {
+        <p class="mt-2 text-xs text-slate-400">Joined {{ data.createdAt | date: 'mediumDate' }}</p>
+      }
+    </header>
+
+    <div class="space-y-2">
+      <h2 class="text-lg font-semibold text-slate-800">Posts</h2>
+      @if (!data.posts || data.posts.length === 0) {
+        <p class="text-sm text-slate-500">No posts yet.</p>
+      } @else {
+        <ul class="space-y-2">
+          @for (post of data.posts; track post._id) {
+            <li class="rounded border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm">
+              <a
+                [routerLink]="['/posts', post._id]"
+                class="font-medium text-sky-700 hover:underline"
+              >
+                {{ post.title }}
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</section>

@@ -21,9 +21,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # One job per independent project. Add 'client' here when that folder
-        # lands; nothing else in this workflow needs to change.
-        project: [server, server-prisma]
+        # One job per independent project. `node` is per-project because the
+        # Angular 22 CLI (engines ^22.22.3 || ^24.15.0 || >=26) hard-rejects
+        # Node 25, while both NestJS servers run on 25.
+        # Every project exposes `test:cov`: the servers run `vitest run
+        # --coverage --reporter=junit --outputFile=test-report.junit.xml`, the
+        # client runs `ng test --no-watch --configuration coverage`, which the
+        # unit-test builder configures to emit the same junit file path.
+        include:
+          - project: server
+            node: '25'
+          - project: server-prisma
+            node: '25'
+          - project: client
+            node: '26'
 
     defaults:
       run:
@@ -34,7 +45,7 @@ jobs:
       - name: Setup NodeJS
         uses: actions/setup-node@v7
         with:
-          node-version: '25'
+          node-version: ${{ matrix.node }}
 
       - name: Cache Node.js modules
         uses: actions/cache@v6

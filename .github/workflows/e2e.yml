@@ -30,6 +30,14 @@ jobs:
         # `services` names the docker-compose services each project needs;
         # `prisma` triggers the client-generate + migrate steps for the
         # Prisma-based project.
+        #
+        # `client` is deliberately absent: this workflow's shape (one project
+        # dir + its database service) cannot run an SPA suite without also
+        # booting `server`, which doubles the toolchain per job. The client's
+        # rendering and API integration are covered by its vitest suite
+        # (`client/src/app/**/*.spec.ts`, run in build.yml) plus live checks
+        # against `ng serve`. Revisit with a Playwright project + dedicated job
+        # rather than shoehorning it into this matrix.
         include:
           - project: server
             services: mongodb

@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+
+/* Tailwind CSS 4 entry point — utilities are generated on demand from the
+   templates in src/app. Global element tweaks live below; keep component looks
+   in the templates (see repository rule: no elaborate custom CSS). */
+
+body {
+  @apply antialiased;
+}

@@ -1,0 +1,47 @@
+<section class="mx-auto max-w-sm space-y-4 py-6">
+  <h1 class="text-2xl font-semibold text-slate-900">Sign in</h1>
+
+  <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="space-y-1">
+      <label for="username" class="block text-sm font-medium text-slate-700">Username</label>
+      <input
+        id="username"
+        formControlName="username"
+        autocomplete="username"
+        class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+      />
+    </div>
+    <div class="space-y-1">
+      <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        autocomplete="current-password"
+        class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+      />
+    </div>
+
+    @if (error()) {
+      <p class="rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+        {{ error() }}
+      </p>
+    }
+
+    <button
+      type="submit"
+      [disabled]="form.invalid || submitting()"
+      class="w-full rounded bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-50"
+    >
+      {{ submitting() ? 'Signing in…' : 'Sign in' }}
+    </button>
+  </form>
+
+  <p class="text-sm text-slate-500">
+    No account?
+    <a routerLink="/register" class="font-medium text-sky-700 hover:underline">Register</a>
+  </p>
+  <p class="rounded bg-slate-100 px-3 py-2 text-xs text-slate-500">
+    Seeded logins: <code>hantsy / password</code> (USER) and <code>admin / password</code> (ADMIN).
+  </p>
+</section>

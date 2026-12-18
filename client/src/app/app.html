@@ -1,0 +1,62 @@
+<div class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+  <header class="bg-slate-900 text-slate-100 shadow">
+    <nav class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-6">
+        <a routerLink="/" class="text-lg font-semibold tracking-tight">NestJS Blog</a>
+        <a
+          routerLink="/"
+          routerLinkActive="text-sky-400"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="text-sm hover:text-sky-400"
+          >Posts</a
+        >
+        @if (auth.loggedIn()) {
+          <a
+            routerLink="/profile"
+            routerLinkActive="text-sky-400"
+            class="text-sm hover:text-sky-400"
+          >
+            Profile
+          </a>
+          @if (auth.hasAnyRole(['USER', 'ADMIN'])) {
+            <a
+              routerLink="/posts/new"
+              routerLinkActive="text-sky-400"
+              class="text-sm hover:text-sky-400"
+            >
+              New post
+            </a>
+          }
+        }
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        @if (auth.loggedIn()) {
+          <span class="hidden text-slate-400 sm:inline">{{ auth.username() }}</span>
+          <button
+            type="button"
+            (click)="logout()"
+            class="rounded bg-slate-700 px-3 py-1 hover:bg-slate-600"
+          >
+            Sign out
+          </button>
+        } @else {
+          <a routerLink="/login" class="rounded bg-sky-600 px-3 py-1 hover:bg-sky-500">Sign in</a>
+          <a
+            routerLink="/register"
+            class="rounded border border-slate-600 px-3 py-1 hover:bg-slate-800"
+          >
+            Register
+          </a>
+        }
+      </div>
+    </nav>
+  </header>
+
+  <main class="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
+    <router-outlet />
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+    Angular client for the NestJS REST sample (MongoDB API on port 3000)
+  </footer>
+</div>

@@ -1,0 +1,58 @@
+<section class="mx-auto max-w-2xl space-y-4">
+  <h1 class="text-2xl font-semibold text-slate-900">
+    {{ isEdit() ? 'Edit post' : 'New post' }}
+  </h1>
+
+  @if (loading()) {
+    <p class="text-sm text-slate-500">Loading post…</p>
+  } @else {
+    <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="space-y-1">
+        <label for="title" class="block text-sm font-medium text-slate-700">Title</label>
+        <input
+          id="title"
+          formControlName="title"
+          class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+        />
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <p class="text-xs text-red-600">Title is required.</p>
+        }
+      </div>
+
+      <div class="space-y-1">
+        <label for="content" class="block text-sm font-medium text-slate-700">Content</label>
+        <textarea
+          id="content"
+          rows="8"
+          formControlName="content"
+          class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+        ></textarea>
+        @if (form.controls.content.touched && form.controls.content.invalid) {
+          <p class="text-xs text-red-600">Content is required.</p>
+        }
+      </div>
+
+      @if (error()) {
+        <p class="rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {{ error() }}
+        </p>
+      }
+
+      <div class="flex gap-3">
+        <button
+          type="submit"
+          [disabled]="saving()"
+          class="rounded bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-50"
+        >
+          {{ saving() ? 'Saving…' : isEdit() ? 'Update post' : 'Create post' }}
+        </button>
+        <a
+          [routerLink]="isEdit() ? ['/posts', id] : '/'"
+          class="rounded border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+        >
+          Cancel
+        </a>
+      </div>
+    </form>
+  }
+</section>
