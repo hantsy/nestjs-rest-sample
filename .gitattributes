@@ -1,0 +1,44 @@
+# Normalize line endings so tooling is deterministic across machines.
+#
+# Why this exists: .prettierrc leaves endOfLine at Prettier's default ("lf"),
+# while this checkout has core.autocrlf=true. That combination makes
+# `prettier --check` pass or fail based on a per-machine Git setting rather
+# than the contents of the repository -- on a fresh clone it reported 58
+# "unformatted" files when only 8 actually needed reformatting, the rest being
+# phantom CRLF churn.
+#
+# Every tracked file here is already stored as LF in the index, so this file
+# changes no existing content. It pins checkout behaviour instead, so a clone
+# on Windows and one on Linux produce identical working trees.
+
+* text=auto eol=lf
+
+# Hooks run under bash on Linux CI and in Git Bash; CRLF breaks them.
+.husky/*          text eol=lf
+
+# Extension-less files that are definitely text.
+Dockerfile        text eol=lf
+LICENSE           text eol=lf
+
+# Docs and config.
+*.md              text eol=lf
+*.ts              text eol=lf
+*.cjs             text eol=lf
+*.json            text eol=lf
+*.yml             text eol=lf
+*.yaml            text eol=lf
+
+# Never diff, never normalize.
+*.png             binary
+*.jpg             binary
+*.jpeg            binary
+*.gif             binary
+*.ico             binary
+*.webp            binary
+*.woff            binary
+*.woff2           binary
+*.ttf             binary
+*.eot             binary
+*.pdf             binary
+*.zip             binary
+*.gz              binary
