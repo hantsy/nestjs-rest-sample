@@ -15,7 +15,19 @@ on:
 
 jobs:
   build:
+    name: build (${{ matrix.project }})
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # One job per independent project. Add 'client' here when that folder
+        # lands; nothing else in this workflow needs to change.
+        project: [server, server-prisma]
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
 
     steps:
       - uses: actions/checkout@v7
@@ -29,21 +41,37 @@ jobs:
         with:
           # npm cache files are stored in `~/.npm` on Linux/macOS
           path: ~/.npm
-          key: ${{ runner.OS }}-node-${{ hashFiles('**/package-lock.json') }}
+          key: ${{ runner.OS }}-node-${{ matrix.project }}-${{ hashFiles(format('{0}/package-lock.json', matrix.project)) }}
           restore-keys: |
+            ${{ runner.OS }}-node-${{ matrix.project }}-
             ${{ runner.OS }}-node-
             ${{ runner.OS }}-
 
-      # Install dependencies and build the project
+      # Install dependencies and run the unit suite with coverage
       - run: npm install --registry=https://registry.npmjs.org
+
+      # The generated Prisma client is not committed, and specs import the
+      # runtime Role enum from it, so it has to exist before the build/test.
+      # DATABASE_URL must be defined even for `generate` because
+      # prisma.config.ts resolves env('DATABASE_URL') at config load time.
+      - name: Generate Prisma client
+        if: matrix.project == 'server-prisma'
+        env:
+          DATABASE_URL: 'postgresql://postgres:password@localhost:5433/nestjs_prisma_sample?schema=public'
+        run: npx prisma generate
+
       - run: npm run test:cov
+
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/test-results-action@v1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+          # Action inputs are not affected by defaults.run.working-directory, so the
+          # report path has to be spelled out from the repository root.
+          files: ${{ matrix.project }}/test-report.junit.xml
   # see: https://www.edwardthomson.com/blog/github_actions_22_automerge_security_updates.html
-  # https://localheinz.com/blog/2020/06/15/merging-pull-requests-with-github-actions/
+  # https://localheinz.com/blog/2020-06-15/merging-pull-requests-with-github-actions/
 #   automerge:
 #     name: Merge pull request
 #     runs-on: ubuntu-latest

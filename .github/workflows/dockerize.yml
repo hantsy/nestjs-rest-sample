@@ -16,7 +16,9 @@ jobs:
 
       - name: Build Docker Image
         run: |
-          docker build -t hantsy/nest-sample:${{ github.sha }} -t hantsy/nest-sample:latest .
+          # Build context is the project folder: the Dockerfile and .dockerignore now
+          # live in server/ so that server-prisma/ and client/ can ship their own.
+          docker build -t hantsy/nest-sample:${{ github.sha }} -t hantsy/nest-sample:latest ./server
 
       - name: Login to DockerHub Registry
         run: echo ${{ secrets.DOCKERHUB_PASSWORD }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin

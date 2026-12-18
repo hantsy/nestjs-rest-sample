@@ -20,8 +20,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  e2e:
+    name: e2e (${{ matrix.project }})
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # `services` names the docker-compose services each project needs;
+        # `prisma` triggers the client-generate + migrate steps for the
+        # Prisma-based project.
+        include:
+          - project: server
+            services: mongodb
+          - project: server-prisma
+            services: postgres
+            prisma: true
 
     steps:
       - uses: actions/checkout@v7
@@ -34,17 +48,54 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.npm
-          key: ${{ runner.OS }}-node-${{ hashFiles('**/package-lock.json') }}
+          key: ${{ runner.OS }}-node-${{ matrix.project }}-${{ hashFiles(format('{0}/package-lock.json', matrix.project)) }}
           restore-keys: |
+            ${{ runner.OS }}-node-${{ matrix.project }}-
             ${{ runner.OS }}-node-
             ${{ runner.OS }}-
 
-      - run: npm install --registry=https://registry.npmjs.org
+      # No defaults.run.working-directory here: docker-compose.yml is deliberately
+      # global and must be read from the repository root, while npm belongs in the
+      # project folder. Each step states its own directory instead.
+      - name: Install dependencies
+        working-directory: ${{ matrix.project }}
+        run: npm install --registry=https://registry.npmjs.org
 
-      - name: Running MongoDB service
+      - name: Start backing services
         run: |
-          docker compose up -d mongodb
+          docker compose up -d ${{ matrix.services }}
           docker ps -a
 
-      - name: Running e2e testing
+      # Prisma jobs need the schema applied before the suite boots the app.
+      - name: Wait for PostgreSQL
+        if: matrix.prisma
+        run: |
+          echo "Waiting for PostgreSQL to be ready..."
+          for i in $(seq 1 30); do
+            if docker compose exec -T postgres pg_isready -U postgres > /dev/null 2>&1; then
+              echo "PostgreSQL is ready!"
+              exit 0
+            fi
+            echo "Attempt $i/30: PostgreSQL not ready yet, waiting..."
+            sleep 2
+          done
+          echo "PostgreSQL failed to start in time"
+          docker compose logs postgres
+          exit 1
+
+      # The generated client is not committed, and an engine download can fail
+      # silently at install time, so generate explicitly (as the standalone
+      # nestjs-prisma-sample workflows did), then apply the migrations.
+      # DATABASE_URL matches the repository docker-compose.yml (5433 -> 5432).
+      - name: Generate Prisma client and run migrations
+        if: matrix.prisma
+        working-directory: ${{ matrix.project }}
+        env:
+          DATABASE_URL: 'postgresql://postgres:password@localhost:5433/nestjs_prisma_sample?schema=public'
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+
+      - name: Run e2e tests
+        working-directory: ${{ matrix.project }}
         run: npm run test:e2e -- --testTimeout 30000

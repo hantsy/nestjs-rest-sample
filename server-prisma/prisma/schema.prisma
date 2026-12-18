@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  // url moved to prisma.config.ts
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id              String    @id @default(uuid())
+  username        String    @unique
+  email           String    @unique
+  password        String
+  firstName       String?   @map("first_name")
+  lastName        String?   @map("last_name")
+  roles           Role[]    @default([USER])
+  // `posts`/`comments` keep the response field names used by the ../server
+  // variant (a user's authored posts are exposed as `posts` there, too).
+  posts           Post[]    @relation("PostCreatedBy")
+  updatedPosts    Post[]    @relation("PostUpdatedBy")
+  comments        Comment[] @relation("CommentCreatedBy")
+  updatedComments Comment[] @relation("CommentUpdatedBy")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+// `createdBy` / `updatedBy` mirror the field names used by the MongoDB
+// variant in ../server (see server/src/database/post.model.ts); the FK
+// scalars carry an `Id` suffix, the Prisma convention for relation fields.
+model Post {
+  id          String    @id @default(uuid())
+  title       String
+  content     String?
+  createdBy   User?     @relation("PostCreatedBy", fields: [createdById], references: [id])
+  createdById String?   @map("created_by")
+  updatedBy   User?     @relation("PostUpdatedBy", fields: [updatedById], references: [id])
+  updatedById String?   @map("updated_by")
+  comments    Comment[]
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@map("posts")
+}
+
+model Comment {
+  id          String   @id @default(uuid())
+  content     String
+  post        Post     @relation(fields: [postId], references: [id])
+  postId      String   @map("post_id")
+  createdBy   User?    @relation("CommentCreatedBy", fields: [createdById], references: [id])
+  createdById String?  @map("created_by")
+  updatedBy   User?    @relation("CommentUpdatedBy", fields: [updatedById], references: [id])
+  updatedById String?  @map("updated_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("comments")
+}
