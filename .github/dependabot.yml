@@ -15,8 +15,31 @@ updates:
           - 'minor'
           - 'patch'
 
+  # Root manifest holds repository-wide commit/format tooling only -- it has
+  # no "workspaces" field, so each project stays an independent npm package.
   - package-ecosystem: npm
     directory: '/'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 5
+    labels:
+      - 'dependencies'
+      - 'npm'
+      - 'tooling'
+    groups:
+      root-tooling:
+        applies-to: version-updates
+        patterns:
+          - 'husky'
+          - '@commitlint/*'
+          - 'prettier'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+  # The MongoDB NestJS API.
+  - package-ecosystem: npm
+    directory: '/server'
     schedule:
       interval: 'weekly'
     #     schedule:
@@ -88,7 +111,6 @@ updates:
           - 'prettier'
           - 'husky'
           - 'rimraf'
-          - '@commitlint/*'
         update-types:
           - 'minor'
           - 'patch'

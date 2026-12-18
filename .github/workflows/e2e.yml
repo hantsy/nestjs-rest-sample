@@ -20,8 +20,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  e2e:
+    name: e2e (${{ matrix.project }})
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # `services` names the docker-compose services each project needs. Adding
+        # server-prisma later means one entry here with services: postgres.
+        include:
+          - project: server
+            services: mongodb
 
     steps:
       - uses: actions/checkout@v7
@@ -34,17 +44,24 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.npm
-          key: ${{ runner.OS }}-node-${{ hashFiles('**/package-lock.json') }}
+          key: ${{ runner.OS }}-node-${{ matrix.project }}-${{ hashFiles(format('{0}/package-lock.json', matrix.project)) }}
           restore-keys: |
+            ${{ runner.OS }}-node-${{ matrix.project }}-
             ${{ runner.OS }}-node-
             ${{ runner.OS }}-
 
-      - run: npm install --registry=https://registry.npmjs.org
+      # No defaults.run.working-directory here: docker-compose.yml is deliberately
+      # global and must be read from the repository root, while npm belongs in the
+      # project folder. Each step states its own directory instead.
+      - name: Install dependencies
+        working-directory: ${{ matrix.project }}
+        run: npm install --registry=https://registry.npmjs.org
 
-      - name: Running MongoDB service
+      - name: Start backing services
         run: |
-          docker compose up -d mongodb
+          docker compose up -d ${{ matrix.services }}
           docker ps -a
 
-      - name: Running e2e testing
+      - name: Run e2e tests
+        working-directory: ${{ matrix.project }}
         run: npm run test:e2e -- --testTimeout 30000

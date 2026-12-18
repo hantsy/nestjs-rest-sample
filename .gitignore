@@ -1,6 +1,9 @@
 # compiled output
-/dist
-/node_modules
+# Deliberately un-anchored: the repo now holds independent projects in
+# subdirectories (server/, server-prisma/, client/), each with its own node_modules
+# and dist. Root-anchored patterns like /dist would not match server/dist.
+dist/
+node_modules/
 /site
 
 # Logs
@@ -15,8 +18,9 @@ lerna-debug.log*
 .DS_Store
 
 # Tests
-/coverage
-/.nyc_output
+coverage/
+.nyc_output/
+test-report.junit.xml
 
 # IDEs and editors
 /.idea
