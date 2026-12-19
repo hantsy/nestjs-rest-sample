@@ -1,9 +1,16 @@
-import { Inject, Injectable, NotFoundException, Scope } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+  Scope,
+} from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { Model, Types } from 'mongoose';
-import { EMPTY, from, Observable, of } from 'rxjs';
+import { EMPTY, from, Observable, of, throwError } from 'rxjs';
 import { mergeMap, throwIfEmpty } from 'rxjs/operators';
 import type { AuthenticatedRequest } from '../auth/interface/authenticated-request.interface';
+import { RoleType } from '../shared/enum/role-type.enum';
 import { Comment } from '../database/comment.model';
 import { COMMENT_MODEL, POST_MODEL } from '../database/database.constants';
 import { Post } from '../database/post.model';
@@ -60,40 +67,82 @@ export class PostService {
 
   /**
    * Updates the post's supplied fields, records the current user as updatedBy,
-   * and emits the updated document. Errors with NotFoundException (POST_NOT_FOUND)
-   * if absent; database errors propagate unchanged. An invalid current user ID
-   * throws during ObjectId conversion before an observable is returned.
+   * and emits the updated document.
+   *
+   * Authorisation: only the post's author may edit it, and ADMIN may edit any
+   * post. Because the author lives on the document rather than in the route,
+   * the owning row has to be read before the write, so this issues a lookup
+   * first and then a conditional update.
+   *
+   * Errors with NotFoundException (POST_NOT_FOUND) when absent, ForbiddenException
+   * (POST_NOT_AUTHOR) when the caller is neither the author nor an admin, and a
+   * NotFoundException (POST_NOT_FOUND) again if the document disappears between
+   * the two queries. An invalid current user ID throws during ObjectId conversion
+   * before an observable is returned.
+   *
+   * Note: posts created by the data initializers have no `createdBy`, so they are
+   * editable only by ADMIN.
    */
   update(id: string, data: UpdatePostDto): Observable<Post> {
-    return from(
-      this.postModel
-        .findOneAndUpdate(
-          { _id: id },
-          {
-            ...data,
-            updatedBy: new Types.ObjectId(this.req.user.id),
-          },
-          { returnDocument: 'after' },
-        )
-        .exec(),
-    ).pipe(
-      mergeMap((p) => (p ? of(p) : EMPTY)),
-      throwIfEmpty(
-        () =>
-          new NotFoundException(`post:${id} was not found`, {
-            errorCode: 'POST_NOT_FOUND',
-          }),
-      ),
+    const userId = this.req.user.id;
+    const isAdmin = this.req.user.roles?.includes(RoleType.ADMIN) ?? false;
+
+    return this.findById(id).pipe(
+      mergeMap((post) => {
+        const isAuthor = post.createdBy?.toString() === userId;
+        if (!isAuthor && !isAdmin) {
+          return throwError(
+            () =>
+              new ForbiddenException(
+                `post:${id} can only be edited by its author`,
+                { errorCode: 'POST_NOT_AUTHOR' },
+              ),
+          );
+        }
+
+        return from(
+          this.postModel
+            .findOneAndUpdate(
+              { _id: id },
+              {
+                ...data,
+                updatedBy: new Types.ObjectId(userId),
+              },
+              { returnDocument: 'after' },
+            )
+            .exec(),
+        ).pipe(
+          mergeMap((p) => (p ? of(p) : EMPTY)),
+          throwIfEmpty(
+            () =>
+              new NotFoundException(`post:${id} was not found`, {
+                errorCode: 'POST_NOT_FOUND',
+              }),
+          ),
+        );
+      }),
     );
   }
 
   /**
-   * Deletes and emits the matching post, leaving its comments intact.
+   * Deletes the post together with its comments, then emits the deleted post.
+   *
+   * Mongo has no foreign keys, so the cleanup is explicit here rather than
+   * cascading at the storage layer; this mirrors ../server-prisma, whose
+   * comments.post_id FK is RESTRICT and therefore has to delete children first.
+   * Without this pass, deleting a post used to leave orphaned comment documents.
+   *
    * Errors with NotFoundException (POST_NOT_FOUND) if absent; database errors
    * propagate through the observable unchanged.
    */
   deleteById(id: string): Observable<Post> {
-    return from(this.postModel.findOneAndDelete({ _id: id }).exec()).pipe(
+    // Pass the raw id and let Mongoose cast it: building a Types.ObjectId here
+    // would throw on a malformed value before the 404 path could ever run.
+    return this.findById(id).pipe(
+      mergeMap(() => from(this.commentModel.deleteMany({ post: id }).exec())),
+      mergeMap(() =>
+        from(this.postModel.findByIdAndDelete({ _id: id }).exec()),
+      ),
       mergeMap((p) => (p ? of(p) : EMPTY)),
       throwIfEmpty(
         () =>
@@ -109,13 +158,29 @@ export class PostService {
   }
 
   //  actions for comments
+
+  /**
+   * Creates a comment attributed to the current user under the given post.
+   *
+   * The post is looked up first so an unknown or already-deleted id yields
+   * NotFoundException (POST_NOT_FOUND) instead of silently creating a comment
+   * that points at nothing -- Mongo does not enforce that reference. Same
+   * behaviour as ../server-prisma, where the FK would reject it outright.
+   *
+   * @throws {NotFoundException} POST_NOT_FOUND when the post does not exist.
+   */
   createCommentFor(id: string, data: CreateCommentDto): Observable<Comment> {
-    const createdComment: Promise<Comment> = this.commentModel.create({
-      post: new Types.ObjectId(id),
-      ...data,
-      createdBy: new Types.ObjectId(this.req.user.id),
-    });
-    return from(createdComment);
+    return this.findById(id).pipe(
+      mergeMap(() =>
+        from(
+          this.commentModel.create({
+            post: new Types.ObjectId(id),
+            ...data,
+            createdBy: new Types.ObjectId(this.req.user.id),
+          }),
+        ),
+      ),
+    );
   }
 
   commentsOf(id: string): Observable<Comment[]> {

@@ -106,7 +106,8 @@ export class PostController {
 
   /**
    * Updates the post and emits the response after sending an empty 204.
-   * Propagates NotFoundException (POST_NOT_FOUND) and other update errors.
+   * Only the post's author may edit it; ADMIN may edit any post. Propagates
+   * NotFoundException (POST_NOT_FOUND) and ForbiddenException (POST_NOT_AUTHOR).
    */
   @Put(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -115,6 +116,9 @@ export class PostController {
   @ApiNoContentResponse({ description: 'Post updated.' })
   @ApiNotFoundResponse({ description: 'Post not found.' })
   @ApiUnauthorizedResponse({ description: 'Not authenticated.' })
+  @ApiForbiddenResponse({
+    description: 'Not the author, and not an admin.',
+  })
   updatePost(
     @Param('id', ParseObjectIdPipe) id: string,
     @Body({ schema: updatePostSchema }) post: UpdatePostDto,
@@ -147,9 +151,9 @@ export class PostController {
   }
 
   /**
-   * Creates a comment attributed to the current user for the supplied post ID,
-   * without checking that the post exists. Emits the response after sending an
-   * empty 201 with the comment's URL in Location. Creation errors propagate.
+   * Creates a comment attributed to the current user for the supplied post ID.
+   * The post must exist, otherwise 404 (POST_NOT_FOUND). Emits the response
+   * after sending an empty 201 with the comment's URL in Location.
    */
   @Post(':id/comments')
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -157,6 +161,7 @@ export class PostController {
   @ApiBearerAuth()
   @ApiCreatedResponse({ description: 'Comment created.' })
   @ApiUnauthorizedResponse({ description: 'Not authenticated.' })
+  @ApiNotFoundResponse({ description: 'Post not found.' })
   createCommentForPost(
     @Param('id', ParseObjectIdPipe) id: string,
     @Body({ schema: createCommentSchema }) data: CreateCommentDto,
