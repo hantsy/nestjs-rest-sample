@@ -1,4 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Role } from '../../prisma/generated/prisma/client.js';
+import type { UserPrincipal } from '../auth/interface/user-principal.interface';
 import { PrismaService } from '../prisma/prisma.service';
 import type { CreateCommentDto } from './dto/create-comment.dto';
 import type { CreatePostDto } from './dto/create-post.dto';
@@ -68,10 +74,17 @@ export class PostService {
   }
 
   /**
-   * Updates the post's supplied fields and records `userId` as `updatedById`.
+   * Updates the post's supplied fields and records the caller as `updatedById`.
+   *
+   * Only the post's author may edit it; an ADMIN may edit any post, mirroring
+   * ../server. `createdById` is nullable because the data initializer creates
+   * posts without an author, so those rows are admin-editable only.
+   *
    * @throws {NotFoundException} POST_NOT_FOUND when the id is unknown.
+   * @throws {ForbiddenException} POST_NOT_AUTHOR when the caller is neither the
+   *         author nor an admin.
    */
-  async update(id: string, data: UpdatePostDto, userId: string) {
+  async update(id: string, data: UpdatePostDto, user: UserPrincipal) {
     const post = await this.prisma.post.findUnique({ where: { id } });
 
     if (!post) {
@@ -80,9 +93,19 @@ export class PostService {
       });
     }
 
+    const isAuthor = post.createdById === user.id;
+    const isAdmin = user.roles?.includes(Role.ADMIN) ?? false;
+
+    if (!isAuthor && !isAdmin) {
+      throw new ForbiddenException(
+        `post:${id} can only be edited by its author`,
+        { errorCode: 'POST_NOT_AUTHOR' },
+      );
+    }
+
     return this.prisma.post.update({
       where: { id },
-      data: { ...data, updatedById: userId },
+      data: { ...data, updatedById: user.id },
     });
   }
 
