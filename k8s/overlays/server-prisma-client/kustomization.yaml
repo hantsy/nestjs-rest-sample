@@ -2,7 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 # Variant 2: Prisma/PostgreSQL-backed NestJS API (`server-prisma`) + Angular
-# client edge. Same Deployment (nestjs-sample) and Service (`app`) names as
+# client edge. Same Deployment and Service (`app`) names as
 # the other overlay — the two are mutually exclusive installs, and the shared
 # `app` Service name is what lets one client proxy config serve either one.
 # After deploying, apply the Prisma schema manually before the API becomes

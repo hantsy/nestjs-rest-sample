@@ -3,11 +3,11 @@ kind: Service
 metadata:
   name: app
   labels:
-    app: nestjs-sample
+    app: server-prisma
 spec:
   type: ClusterIP
   ports:
     - port: 3000
       targetPort: 3000
   selector:
-    app: nestjs-sample
+    app: server-prisma
