@@ -12,12 +12,13 @@ Features include:
 - APIs that meet Richardson Maturity Model Level 2
 - A custom Mongoose integration module (instead of `@nestjs/mongoose`)
 - Passport/JWT authentication using simple text secrets
-- Comprehensive tests built with Jest, `jest-mock-extended`, `ts-mockito`, `@golevelup/ts-jest`, etc.
+- Unit and end-to-end suites for all three projects, built with Vitest and supertest
+- Linting with oxlint, formatting with Prettier, Conventional Commits enforced by commitlint
 - GitHub Actions workflows for continuous testing, coverage reporting, Docker image builds, and more
 
 ## Documentation
 
-- [Getting Started](./docs/guide.md)
+- [Getting Started](./docs/first.md)
 - [Connecting to MongoDB](./docs/mongo.md)
 - [Securing APIs with JWT](./docs/auth.md)
 - [Handling Model Relationships](./docs/model.md)
@@ -35,96 +36,182 @@ The repository contains three fully independent npm projects (no workspaces):
 
 Repository-wide tooling (husky, commitlint, prettier, docs) lives at the root.
 
+## Prerequisites
+
+- **Node.js 24 (≥ 24.15) or 26.** The three projects run on different ranges:
+  `server/` and `server-prisma/` are built on Node 25 in CI, while the Angular
+  CLI used by `client/` declares `^22.22.3 || ^24.15.0 || >=26.0.0` and therefore
+  **rejects Node 25**. Node 24.15+ or 26 satisfies all three.
+- **npm 12.** Dependency install-script execution is gated by each project's
+  `package.json#allowScripts` (see the Prisma note below).
+- **Docker**, for MongoDB and PostgreSQL.
+
+Each project is an independent npm package — there are **no workspaces and no
+root install**. Run `npm install` inside the directory you want to work on.
+
 ## Build & Run
 
 ### server (MongoDB)
 
-Make sure you have Node.js and npm installed, then run the following commands in the project directory to install dependencies:
-
 ```bash
+cd server
 npm install
-```
-
-Start the application:
-
-```bash
-# development
-npm run start
-
-# watch mode
+docker compose -f ../docker-compose.yml up -d mongodb   # or from the repo root
 npm run start:dev
-
-# production
-npm run start:prod
 ```
 
-Run tests:
+| Task                    | Command              |
+| ----------------------- | -------------------- |
+| Development             | `npm run start`      |
+| Watch mode              | `npm run start:dev`  |
+| Production              | `npm run start:prod` |
+| Lint                    | `npm run lint`       |
+| Unit tests              | `npm run test`       |
+| End-to-end tests        | `npm run test:e2e`   |
+| Coverage + JUnit report | `npm run test:cov`   |
 
-```bash
-# unit tests
-npm run test
+Swagger UI is served at <http://localhost:3000/api>. Configuration is validated
+by the Zod schema in `src/config/validation.ts`:
 
-# end-to-end tests
-npm run test:e2e
+| Variable                 | Required | Notes                                 |
+| ------------------------ | -------- | ------------------------------------- |
+| `MONGODB_URI`            | yes      | e.g. `mongodb://localhost:27017/test` |
+| `JWT_SECRET_KEY`         | yes      | minimum 16 characters                 |
+| `JWT_REFRESH_SECRET_KEY` | yes      | minimum 16 characters                 |
+| `SENDGRID_API_KEY`       | yes      | unused unless you register a user     |
+| `PORT`                   | no       | defaults to `3000`                    |
+| `SEED_DATABASE`          | no       | `true` seeds demo users and posts     |
 
-# coverage report
-npm run test:cov
-```
-
-The API reads `MONGODB_URI`, `JWT_SECRET_KEY`, `JWT_REFRESH_SECRET_KEY`, and
-`SENDGRID_API_KEY` from the environment or a local `server/.env` file
-(`@nestjs/config` loads it automatically). Start MongoDB first if you do not
-have one:
-
-```bash
-# from the repository root
-docker compose up -d mongodb
-```
+Values may come from the environment or a gitignored `server/.env` file, which
+`@nestjs/config` loads automatically.
 
 ### server-prisma (PostgreSQL)
 
-Same API surface, different persistence. See
-[`server-prisma/README.md`](./server-prisma/README.md) for details; the short
-version, from `server-prisma/`:
+The same 13-endpoint API on Prisma 7 + PostgreSQL. See
+[How the two backends differ](#how-the-two-backends-differ) for what changes and
+what does not.
 
 ```bash
+docker compose up -d postgres      # host port 5433
+cd server-prisma
 npm install
-
-# generate the Prisma client (required before build/test)
-npx prisma generate
-
-# start PostgreSQL (from the repository root: host port 5433)
-docker compose up -d postgres
-
-# copy the defaults into a local .env (DATABASE_URL points at localhost:5433)
-cp .env.example .env
-
-# apply the schema, then run the API
+cp .env.example .env               # DATABASE_URL targets localhost:5433
+npx prisma generate                # REQUIRED before build, test, or typecheck
 npx prisma migrate deploy
 npm run start:dev
 ```
 
-Tests: `npm run test` (unit) and `npm run test:e2e` (expects PostgreSQL on
-localhost:5433 with migrations applied).
+`npx prisma generate` is not optional: the generated client lives in
+`prisma/generated/`, which is gitignored, and both the build and the test suites
+import from it — including the `Role` enum.
+
+The same commands as `server/` apply for lint and tests (`npm run lint`,
+`npm run test`, `npm run test:e2e`, `npm run test:cov`), plus
+`npm run typecheck`, `npm run migrate:deploy`, and the Prisma helpers
+`prisma:generate`, `prisma:migrate`, `prisma:seed`. E2E expects PostgreSQL on
+`localhost:5433` with migrations applied; the suite wipes and reseeds via
+`SEED_DATABASE=true`.
+
+Configuration, validated by `src/config/validation.ts`:
+
+| Variable                 | Required | Notes                                                                              |
+| ------------------------ | -------- | ---------------------------------------------------------------------------------- |
+| `DATABASE_URL`           | yes      | `postgresql://postgres:password@localhost:5433/nestjs_prisma_sample?schema=public` |
+| `JWT_SECRET_KEY`         | yes      | minimum 16 characters                                                              |
+| `JWT_REFRESH_SECRET_KEY` | yes      | minimum 16 characters                                                              |
+| `SENDGRID_API_KEY`       | yes      |                                                                                    |
+| `JWT_EXPIRES_IN`         | no       | defaults to `3600s`                                                                |
+| `JWT_REFRESH_EXPIRES_IN` | no       | defaults to `7d`                                                                   |
+| `SENDGRID_FROM`          | no       | defaults to `no-reply@example.com`                                                 |
+| `SEED_DATABASE`          | no       | `true` seeds demo users and posts                                                  |
+
+> **`DATABASE_URL` is also needed just to run `prisma generate`.**
+> `prisma.config.ts` resolves `env('DATABASE_URL')` when it loads, so a missing
+> value fails the command even though generating a client touches no database.
+>
+> Prisma's engine downloads are install-time scripts, so they only run because
+> `package.json#allowScripts` lists the `prisma` / `@prisma/client` /
+> `@prisma/engines` entries. **Those keys are pinned to exact versions** — after
+> bumping Prisma, update them too, or npm blocks the scripts and you get a
+> confusing failure later rather than at install.
+
+In Kubernetes the schema is applied automatically by a `prisma-migrate`
+initContainer; see [Kubernetes](#kubernetes).
 
 ### client (Angular)
 
-From `client/`:
+A standalone Angular 22 SPA (zoneless, signals, `inject()`, new control flow)
+covering the whole API surface of either backend.
 
 ```bash
+cd client
 npm install
-
-# dev server on http://localhost:4200; proxy.conf.js forwards /auth, /posts,
-# /users, /register, /profile to http://localhost:3000 — works against either
-# backend, but only one at a time can own port 3000
-npm start
-
-# production build -> dist/client/browser
-npm run build
-
-# unit tests (vitest)
-npm test
+npm start            # ng serve on http://localhost:4200
 ```
+
+Point it at whichever backend is running — both listen on `3000`, so only one at
+a time. No CORS configuration is needed in development: `proxy.conf.js` forwards
+`/auth`, `/posts`, `/users`, `/register` and `/profile` to
+`http://localhost:3000`. Those paths double as SPA routes, so the proxy dispatches
+on the `Accept` header — XHR/fetch is proxied, full-page navigations fall through
+to the Angular shell:
+
+```bash
+curl http://localhost:4200/posts | head -c 80        # JSON from the API
+curl -H 'Accept: text/html' http://localhost:4200/posts/1 | head -c 80   # index.html
+```
+
+| Task                       | Command            |
+| -------------------------- | ------------------ |
+| Production build           | `npm run build`    |
+| Bundle watch               | `npm run watch`    |
+| Unit tests (Vitest, jsdom) | `npm test`         |
+| Coverage + JUnit report    | `npm run test:cov` |
+
+The production bundle lands in `dist/client/browser`. Styling is Tailwind CSS 4 —
+`@import 'tailwindcss';` in `src/styles.css`, processed through
+`.postcssrc.json`; there is deliberately no `tailwind.config.js`.
+
+## API surface
+
+Identical for `server/` and `server-prisma/`; verified by diffing the two
+generated OpenAPI documents.
+
+| Method | Endpoint              | Auth               | Result                                         |
+| ------ | --------------------- | ------------------ | ---------------------------------------------- |
+| GET    | `/`                   | public             | Hello world                                    |
+| POST   | `/register`           | public             | 201 + `Location`; 409 duplicate username/email |
+| POST   | `/auth/login`         | public             | 200 with access + refresh tokens               |
+| POST   | `/auth/refresh`       | public             | 200 new token pair                             |
+| GET    | `/profile`            | JWT                | Current user principal                         |
+| GET    | `/users/:id`          | public             | `?withPosts=true` includes authored posts      |
+| GET    | `/posts`              | public             | `?q=`, `?skip=`, `?limit=`                     |
+| GET    | `/posts/:id`          | public             | Post with comments                             |
+| POST   | `/posts`              | `USER` or `ADMIN`  | 201 + `Location`                               |
+| PUT    | `/posts/:id`          | author, or `ADMIN` | 204; 403 `POST_NOT_AUTHOR` otherwise           |
+| DELETE | `/posts/:id`          | `ADMIN`            | 204, and removes the post's comments           |
+| GET    | `/posts/:id/comments` | public             | List comments                                  |
+| POST   | `/posts/:id/comments` | `USER`             | 201 + `Location`; 404 if the post is missing   |
+
+Two behaviours are easy to misread and the client mirrors them deliberately:
+`PUT` requires **authorship** unless the caller is an `ADMIN`, and commenting is
+restricted to `USER` — an ADMIN-only account is rejected with 403, so the client
+hides the comment form for it.
+
+## How the two backends differ
+
+Same routes, status codes and error codes; different persistence and a few
+consequences of it.
+
+| Topic                   | MongoDB (`server/`)                                           | Prisma (`server-prisma/`)                                                            |
+| ----------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Identifiers             | Mongo ObjectId hex, `ParseObjectIdPipe` (`INVALID_OBJECT_ID`) | UUID v4 strings, `ParseUuidPipe` (`INVALID_UUID_ID`) — there is no ObjectId analogue |
+| Password hashing        | Mongoose `pre('save')` hook + `comparePassword` method        | Explicit `bcrypt.hash(pw, 12)` / `bcrypt.compare` — Prisma has no model hooks        |
+| Roles                   | `RoleType` string enum                                        | Prisma's generated `Role` enum from `prisma/schema.prisma`                           |
+| Async style             | RxJS Observables                                              | `async`/`await` promises (the SendGrid service still exposes an Observable)          |
+| Comment on missing post | 404, checked explicitly                                       | 404, enforced by the `NOT NULL` foreign key                                          |
+| Deleting a post         | Deletes the post's comments explicitly                        | Deletes children first because the foreign key is `RESTRICT`                         |
+| Extra step before build | none                                                          | `npx prisma generate` (the generated client is gitignored)                           |
 
 ## Docker Compose
 
