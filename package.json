@@ -11,7 +11,9 @@
     "test:server": "npm --prefix server run test",
     "test:e2e:server": "npm --prefix server run test:e2e",
     "build:prisma": "npm --prefix server-prisma run build",
-    "test:prisma": "npm --prefix server-prisma run test"
+    "test:prisma": "npm --prefix server-prisma run test",
+    "build:client": "npm --prefix client run build",
+    "test:client": "npm --prefix client run test:cov"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

@@ -1,0 +1,92 @@
+<section class="mx-auto max-w-sm space-y-4 py-6">
+  <h1 class="text-2xl font-semibold text-slate-900">Register</h1>
+
+  @if (registered()) {
+    <p class="rounded border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-700">
+      Account created — redirecting to sign in…
+    </p>
+  } @else {
+    <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="space-y-1">
+        <label for="username" class="block text-sm font-medium text-slate-700">Username</label>
+        <input
+          id="username"
+          formControlName="username"
+          autocomplete="username"
+          class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+        />
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <p class="text-xs text-red-600">Username is required.</p>
+        }
+      </div>
+
+      <div class="space-y-1">
+        <label for="email" class="block text-sm font-medium text-slate-700">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <p class="text-xs text-red-600">A valid email is required.</p>
+        }
+      </div>
+
+      <div class="space-y-1">
+        <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <p class="text-xs text-red-600">Password must be 8–20 characters.</p>
+        }
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label for="firstName" class="block text-sm font-medium text-slate-700">First name</label>
+          <input
+            id="firstName"
+            formControlName="firstName"
+            autocomplete="given-name"
+            class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+          />
+        </div>
+        <div class="space-y-1">
+          <label for="lastName" class="block text-sm font-medium text-slate-700">Last name</label>
+          <input
+            id="lastName"
+            formControlName="lastName"
+            autocomplete="family-name"
+            class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      @if (error()) {
+        <p class="rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {{ error() }}
+        </p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="submitting()"
+        class="w-full rounded bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-500 disabled:opacity-50"
+      >
+        {{ submitting() ? 'Creating account…' : 'Create account' }}
+      </button>
+    </form>
+
+    <p class="text-sm text-slate-500">
+      Already registered?
+      <a routerLink="/login" class="font-medium text-sky-700 hover:underline">Sign in</a>
+    </p>
+  }
+</section>

@@ -43,6 +43,14 @@ services:
     networks:
       - backend
 
+  # No `client` service on purpose: the Angular app is a static SPA. In
+  # development it runs on `ng serve` (proxy.conf.js -> server:3000), and a
+  # production deployment is a plain `ng build` output behind any static
+  # web/CDN host, which needs no orchestration with the databases. Docker
+  # Hub is unreachable from the authoring environment, so rather than
+  # shipping an unbuildable/unverified image pipeline we document the
+  # deployment shape and leave a Dockerfile out.
+
   # Optional: run the Prisma/PostgreSQL API (feature-parity variant).
   # Published on 3001 so both variants can run side by side.
   server-prisma:

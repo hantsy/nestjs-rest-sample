@@ -1,0 +1,15 @@
+# Mirrors the generated/transient paths of .gitignore. Prettier resolves a single
+# ignore file relative to the CWD, so this lives at the root even though the
+# projects are independent; it keeps `prettier --check .` and the husky hook from
+# scanning build output.
+dist/
+coverage/
+.angular/
+test-report.junit.xml
+
+# Lockfiles and generated clients are owned by their tools, not by Prettier.
+package-lock.json
+**/prisma/generated/
+
+# Documentation site build output.
+/site

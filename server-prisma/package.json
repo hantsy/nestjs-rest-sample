@@ -1,5 +1,5 @@
 {
-  "name": "nestjs-prisma-sample",
+  "name": "server-prisma",
   "version": "0.0.1",
   "description": "NestJS + Prisma/PostgreSQL blog REST API, feature-parity with the MongoDB variant in ../server",
   "author": "",

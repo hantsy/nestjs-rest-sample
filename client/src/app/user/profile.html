@@ -1,0 +1,40 @@
+<section class="mx-auto max-w-md space-y-4 py-6">
+  <h1 class="text-2xl font-semibold text-slate-900">Profile</h1>
+
+  @if (loading()) {
+    <p class="text-sm text-slate-500">Loading profile…</p>
+  } @else if (error()) {
+    <p class="rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+      {{ error() }}
+    </p>
+  } @else if (profile(); as data) {
+    <dl class="divide-y rounded-lg border border-slate-200 bg-white text-sm shadow-sm">
+      <div class="flex justify-between px-4 py-3">
+        <dt class="font-medium text-slate-500">Username</dt>
+        <dd class="text-slate-900">{{ data.username }}</dd>
+      </div>
+      <div class="flex justify-between px-4 py-3">
+        <dt class="font-medium text-slate-500">Email</dt>
+        <dd class="text-slate-900">{{ data.email }}</dd>
+      </div>
+      <div class="flex justify-between px-4 py-3">
+        <dt class="font-medium text-slate-500">Roles</dt>
+        <dd>
+          @for (role of data.roles; track role) {
+            <span class="ml-1 rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{{
+              role
+            }}</span>
+          }
+        </dd>
+      </div>
+      <div class="flex justify-between px-4 py-3">
+        <dt class="font-medium text-slate-500">User record</dt>
+        <dd>
+          <a [routerLink]="['/users', data.id]" class="text-sky-700 hover:underline"
+            >View public page</a
+          >
+        </dd>
+      </div>
+    </dl>
+  }
+</section>

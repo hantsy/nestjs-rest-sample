@@ -234,3 +234,70 @@ updates:
     ignore:
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
+
+  # The Angular client. Its toolchain moves independently of the two servers
+  # (own Angular/Vite/Tailwind stack, own lockfile).
+  - package-ecosystem: npm
+    directory: '/client'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 10
+    versioning-strategy: increase-if-necessary
+    labels:
+      - 'dependencies'
+      - 'npm'
+
+    # Order matters: a dependency is claimed by the first group whose patterns
+    # match it, so the narrow groups precede the catch-all `tooling`.
+    groups:
+      # The Angular platform (core/common/compiler/router/forms + the build
+      # package and CLI), rxjs as its peer, and zone-less test environment
+      # pieces that ship with the framework.
+      angular:
+        applies-to: version-updates
+        patterns:
+          - '@angular/*'
+          - 'rxjs'
+          - 'tslib'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+      # Test stack: runner, its coverage provider, and the DOM environment.
+      testing:
+        applies-to: version-updates
+        patterns:
+          - 'vitest'
+          - '@vitest/*'
+          - 'jsdom'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+      # Tailwind 4 with its PostCSS plugin (must move in lock step).
+      tailwind:
+        applies-to: version-updates
+        patterns:
+          - 'tailwindcss'
+          - '@tailwindcss/*'
+          - 'postcss'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+      # Compiler and formatter.
+      tooling:
+        applies-to: version-updates
+        patterns:
+          - 'typescript'
+          - 'prettier'
+        update-types:
+          - 'minor'
+          - 'patch'
+
+    # Typescript majors stay pinned: @angular/* peers a narrow TS range
+    # (currently ~6.0), so TS 7 would break the peer graph. REMOVE the rule
+    # once Angular ships support for the next major.
+    ignore:
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
