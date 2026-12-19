@@ -77,7 +77,7 @@ jobs:
           curl -fsS -H 'Accept: text/html' http://localhost:8080/posts/123 | grep '<app-root>' >/dev/null
           echo "DEEP LINK OK"
           # Release 8080 before the Prisma phase port-forwards again.
-          kill "$PF_PID"
+          kill "$PF_PID" 2>/dev/null || true
 
       # Variant 2: Prisma/PostgreSQL backend + same client edge. The backend
       # Deployment's initContainers gate on postgres and run
@@ -123,4 +123,4 @@ jobs:
           echo "SPA OK"
           curl -fsS -H 'Accept: text/html' http://localhost:8080/posts/123 | grep '<app-root>' >/dev/null
           echo "DEEP LINK OK"
-          kill "$PF_PID"
+          kill "$PF_PID" 2>/dev/null || true
