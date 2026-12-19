@@ -3,7 +3,7 @@ kind: Kustomization
 
 # The Prisma/PostgreSQL-backed NestJS API (../server-prisma, image
 # hantsy/nest-rest-sample-server-prisma). Mirrors ./server: same Deployment name
-# (nestjs-sample) and same Service name (`app`) so the client edge and the
+# (`server-prisma`) and same Service name (`app`) so the client edge and the
 # CI waits work unchanged. Requires ../postgres and a manually applied
 # schema — see k8s/overlays/server-prisma-client and the root README.
 resources:

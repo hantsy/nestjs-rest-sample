@@ -1,18 +1,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: nestjs-sample
+  name: server-prisma
   labels:
-    app: nestjs-sample
+    app: server-prisma
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: nestjs-sample
+      app: server-prisma
   template:
     metadata:
       labels:
-        app: nestjs-sample
+        app: server-prisma
     spec:
       containers:
         - name: app

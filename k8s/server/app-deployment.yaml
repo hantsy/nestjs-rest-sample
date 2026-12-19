@@ -1,18 +1,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: nestjs-sample
+  name: server
   labels:
-    app: nestjs-sample
+    app: server
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: nestjs-sample
+      app: server
   template:
     metadata:
       labels:
-        app: nestjs-sample
+        app: server
     spec:
       containers:
         - name: app

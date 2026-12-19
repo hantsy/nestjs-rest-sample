@@ -170,7 +170,7 @@ kind load docker-image hantsy/nest-rest-sample-client:latest
 
 kubectl apply -k k8s/overlays/server-client
 kubectl wait --for=condition=available --timeout=120s \
-  deployment/mongodb deployment/nestjs-sample deployment/client
+  deployment/mongodb deployment/server deployment/client
 kubectl port-forward svc/client 8080:80
 # SPA: http://localhost:8080  |  API directly: http://localhost:8080/api/v1/posts
 ```
