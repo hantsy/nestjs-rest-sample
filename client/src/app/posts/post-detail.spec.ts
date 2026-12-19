@@ -6,7 +6,23 @@ import { ADMIN_PRINCIPAL, USER_PRINCIPAL, makeToken } from '../core/fixtures';
 import { Post } from '../core/models';
 import { PostDetailComponent } from './post-detail';
 
-const POST: Post = { _id: 'p1', title: 'Hello', content: 'World' };
+const POST: Post = {
+  _id: 'p1',
+  title: 'Hello',
+  content: 'World',
+  createdBy: USER_PRINCIPAL.sub,
+};
+
+/** Owned by a different account, to exercise the authorship rule. */
+const FOREIGN_POST: Post = {
+  _id: 'p1',
+  title: 'Hello',
+  content: 'World',
+  createdBy: '507f1f77bcf86cd799439099',
+};
+
+/** What the data initializers create: no author at all. */
+const AUTHORLESS_POST: Post = { _id: 'p1', title: 'Hello', content: 'World' };
 
 describe('PostDetailComponent role gating', () => {
   let httpMock: HttpTestingController;
@@ -22,9 +38,12 @@ describe('PostDetailComponent role gating', () => {
   afterEach(() => httpMock.verify());
 
   /** Opens the detail page and answers the post + comments requests. */
-  async function open(fixture: ComponentFixture<PostDetailComponent>): Promise<void> {
+  async function open(
+    fixture: ComponentFixture<PostDetailComponent>,
+    post: Post = POST,
+  ): Promise<void> {
     fixture.detectChanges();
-    httpMock.expectOne('/posts/p1').flush(POST);
+    httpMock.expectOne('/posts/p1').flush(post);
     httpMock.expectOne('/posts/p1/comments').flush([]);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -32,13 +51,14 @@ describe('PostDetailComponent role gating', () => {
 
   async function renderWithToken(
     token: string | null,
+    post: Post = POST,
   ): Promise<ComponentFixture<PostDetailComponent>> {
     if (token) {
       localStorage.setItem('client.auth.access_token', token);
     }
     const fixture = TestBed.createComponent(PostDetailComponent);
     fixture.componentInstance.id = 'p1';
-    await open(fixture);
+    await open(fixture, post);
     return fixture;
   }
 
@@ -66,5 +86,38 @@ describe('PostDetailComponent role gating', () => {
     expect(text).toContain('Edit');
     expect(text).not.toContain('Add comment');
     expect(text).toContain('Only accounts with the USER role');
+  });
+
+  describe('Edit is gated on authorship, not just role (PUT /posts/:id)', () => {
+    it('hides Edit from a USER viewing another user’s post', async () => {
+      const fixture = await renderWithToken(makeToken(USER_PRINCIPAL), FOREIGN_POST);
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).not.toContain('Edit');
+    });
+
+    it('still lets an ADMIN edit a post they did not author', async () => {
+      const fixture = await renderWithToken(makeToken(ADMIN_PRINCIPAL), FOREIGN_POST);
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).toContain('Edit');
+    });
+
+    // Split in two: AuthService reads the stored token once at construction and
+    // the TestBed keeps a single instance, so a second render inside the same
+    // test would still carry the first principal.
+    it('hides Edit from a USER on an authorless (seeded) post', async () => {
+      const fixture = await renderWithToken(makeToken(USER_PRINCIPAL), AUTHORLESS_POST);
+      expect(fixture.nativeElement.textContent as string).not.toContain('Edit');
+    });
+
+    it('shows Edit to an ADMIN on an authorless (seeded) post', async () => {
+      const fixture = await renderWithToken(makeToken(ADMIN_PRINCIPAL), AUTHORLESS_POST);
+      expect(fixture.nativeElement.textContent as string).toContain('Edit');
+    });
+
+    it('shows Edit to the actual author', async () => {
+      const fixture = await renderWithToken(makeToken(USER_PRINCIPAL), POST);
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).toContain('Edit');
+    });
   });
 });
