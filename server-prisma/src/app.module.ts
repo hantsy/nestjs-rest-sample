@@ -17,7 +17,13 @@ import { validationSchema } from './config/validation';
     ConfigModule.forRoot({
       validationSchema,
     }),
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 10 }]),
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60000, limit: 10 }],
+      // See ../server/src/app.module.ts: the e2e suite shares one app instance,
+      // so its request volume trips the global limit and unrelated later specs
+      // start receiving 429s. Kept identical across both variants on purpose.
+      skipIf: () => process.env.NODE_ENV === 'test',
+    }),
     PrismaModule,
     PostModule,
     AuthModule,
