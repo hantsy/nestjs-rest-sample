@@ -1,0 +1,62 @@
+# The nginx entrypoint substitutes the upstream and the local DNS servers.
+server {
+    listen 80;
+    server_name _;
+
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=5s;
+    set $api_upstream ${API_UPSTREAM};
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    gzip on;
+    gzip_vary on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml font/woff2;
+
+    # The SPA calls the API at the root paths (/posts, /auth/login, ...) and
+    # those prefixes double as SPA routes (/posts/:id, /users/:id), so plain
+    # path routing cannot tell them apart. Dispatch by Accept header, exactly
+    # like proxy.conf.js does for `ng serve`: HttpClient sends
+    # "Accept: application/json, text/plain, */*" and reaches the API; browser
+    # navigation sends "text/html" and falls back to index.html.
+    location ~ ^/(auth|posts|users|register|profile)(/|$) {
+        if ($http_accept ~* "text/html") {
+            rewrite ^ /index.html last;
+        }
+        proxy_pass $api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # External API prefix kept from the old edge: /api/v1/posts -> API GET /posts.
+    location /api/v1/ {
+        rewrite ^/api/v1/(.*)$ /$1 break;
+        proxy_pass $api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Swagger UI served by the API at /api.
+    location /api {
+        proxy_pass $api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Static assets, with the SPA fallback deep links (/posts/123 from the
+    # browser, /users/1, ...) need.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: hantsy/nest-sample:latest
+          image: hantsy/nest-rest-sample-server:latest
           ports:
             - containerPort: 3000
           env:

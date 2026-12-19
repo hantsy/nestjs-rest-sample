@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nestjs-sample
+  labels:
+    app: nestjs-sample
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nestjs-sample
+  template:
+    metadata:
+      labels:
+        app: nestjs-sample
+    spec:
+      containers:
+        - name: app
+          image: hantsy/nest-rest-sample-server-prisma:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: POSTGRES_PASSWORD_URL_ENCODED
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: postgres-password-url-encoded
+            # $(VAR) expansion is done by kubelet from the env var defined
+            # above; the DB/user names match k8s/postgres. The schema must be
+            # applied manually first (`npx prisma migrate deploy`) — the
+            # production image ships no prisma CLI (it is a devDependency).
+            # See the root README "Deploy to Kubernetes".
+            - name: DATABASE_URL
+              value: 'postgresql://postgres:$(POSTGRES_PASSWORD_URL_ENCODED)@postgres:5432/nestjs_prisma_sample?schema=public'
+            - name: PORT
+              value: '3000'
+            # Same demo behaviour as the root docker-compose.yml: the app
+            # wipes and reseeds users/posts at every boot when set to true.
+            - name: SEED_DATABASE
+              value: 'true'
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: jwt-secret-key
+            - name: JWT_REFRESH_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: jwt-refresh-secret-key
+            - name: SENDGRID_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: sendgrid-api-key
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10

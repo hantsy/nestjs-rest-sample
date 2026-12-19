@@ -1,0 +1,12 @@
+node_modules
+dist
+.angular
+coverage
+.git
+.gitignore
+*.md
+.env
+.env.*
+*.log
+.npm
+test-report.junit.xml

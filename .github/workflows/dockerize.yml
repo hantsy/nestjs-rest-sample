@@ -14,30 +14,42 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Build Docker Image
+      - name: Build Docker Images
         run: |
-          # Build context is the project folder: the Dockerfile and .dockerignore now
-          # live in server/ so that server-prisma/ and client/ can ship their own.
-          docker build -t hantsy/nest-sample:${{ github.sha }} -t hantsy/nest-sample:latest ./server
+          # Build context is each project folder: every project keeps its own
+          # Dockerfile and .dockerignore there.
+          docker build -t hantsy/nest-rest-sample-server:${{ github.sha }} -t hantsy/nest-rest-sample-server:latest ./server
+          docker build -t hantsy/nest-rest-sample-server-prisma:${{ github.sha }} -t hantsy/nest-rest-sample-server-prisma:latest ./server-prisma
+          docker build -t hantsy/nest-rest-sample-client:${{ github.sha }} -t hantsy/nest-rest-sample-client:latest ./client
 
       - name: Login to DockerHub Registry
         run: echo ${{ secrets.DOCKERHUB_PASSWORD }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
 
-      - name: Push Docker Image
+      - name: Push Docker Images
         run: |
-          docker push hantsy/nest-sample:${{ github.sha }}
-          docker push hantsy/nest-sample:latest
+          docker push hantsy/nest-rest-sample-server:${{ github.sha }}
+          docker push hantsy/nest-rest-sample-server:latest
+          docker push hantsy/nest-rest-sample-server-prisma:${{ github.sha }}
+          docker push hantsy/nest-rest-sample-server-prisma:latest
+          docker push hantsy/nest-rest-sample-client:${{ github.sha }}
+          docker push hantsy/nest-rest-sample-client:latest
 
       - name: Create k8s kind cluster
         uses: helm/kind-action@v1
         with:
           cluster_name: nestjs-sample
 
-      - name: Load image into kind
-        run: kind load docker-image hantsy/nest-sample:${{ github.sha }} --name nestjs-sample
+      - name: Load images into kind
+        run: |
+          kind load docker-image hantsy/nest-rest-sample-server:${{ github.sha }} --name nestjs-sample
+          kind load docker-image hantsy/nest-rest-sample-server-prisma:${{ github.sha }} --name nestjs-sample
+          kind load docker-image hantsy/nest-rest-sample-client:${{ github.sha }} --name nestjs-sample
 
+      # The server-client overlay is the automated smoke-test target; the
+      # server-prisma-client overlay needs a manual `prisma migrate deploy`
+      # step (see README) and is not cluster-tested here.
       - name: Apply k8s manifests
-        run: kubectl apply -k k8s/base/
+        run: kubectl apply -k k8s/overlays/server-client/
 
       - name: Wait for MongoDB
         run: kubectl wait --for=condition=available --timeout=120s deployment/mongodb
@@ -45,11 +57,17 @@ jobs:
       - name: Wait for app
         run: kubectl wait --for=condition=available --timeout=120s deployment/nestjs-sample
 
-      - name: Wait for nginx
-        run: kubectl wait --for=condition=available --timeout=120s deployment/nginx
+      - name: Wait for client
+        run: kubectl wait --for=condition=available --timeout=120s deployment/client
 
       - name: Smoke test
+        shell: bash
         run: |
-          kubectl port-forward svc/nginx 8080:80 &
+          kubectl port-forward svc/client 8080:80 &
           sleep 3
-          curl -s http://localhost:8080/api/v1/posts && echo "SMOKE OK"
+          curl -fsS http://localhost:8080/api/v1/posts
+          echo "SMOKE OK"
+          curl -fsS http://localhost:8080/ | grep '<app-root>' >/dev/null
+          echo "SPA OK"
+          curl -fsS -H 'Accept: text/html' http://localhost:8080/posts/123 | grep '<app-root>' >/dev/null
+          echo "DEEP LINK OK"

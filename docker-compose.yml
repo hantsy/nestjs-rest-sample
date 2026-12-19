@@ -43,13 +43,21 @@ services:
     networks:
       - backend
 
-  # No `client` service on purpose: the Angular app is a static SPA. In
-  # development it runs on `ng serve` (proxy.conf.js -> server:3000), and a
-  # production deployment is a plain `ng build` output behind any static
-  # web/CDN host, which needs no orchestration with the databases. Docker
-  # Hub is unreachable from the authoring environment, so rather than
-  # shipping an unbuildable/unverified image pipeline we document the
-  # deployment shape and leave a Dockerfile out.
+  # Angular SPA in nginx (client/Dockerfile). Same nginx routing config the
+  # k8s client edge uses; API_UPSTREAM selects the backend (default: the
+  # MongoDB server). For the Prisma variant, override it:
+  #   API_UPSTREAM=http://server-prisma:3000 docker compose --profile apps up postgres server-prisma client
+  client:
+    build:
+      context: ./client
+    profiles: ['apps']
+    environment:
+      API_UPSTREAM: '${API_UPSTREAM:-http://server:3000}'
+    restart: unless-stopped
+    ports:
+      - '4200:80'
+    networks:
+      - backend
 
   # Optional: run the Prisma/PostgreSQL API (feature-parity variant).
   # Published on 3001 so both variants can run side by side.
