@@ -108,14 +108,16 @@ export class PostController {
   @ApiNoContentResponse({ description: 'Post updated.' })
   @ApiNotFoundResponse({ description: 'Post not found.' })
   @ApiUnauthorizedResponse({ description: 'Not authenticated.' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions.' })
+  @ApiForbiddenResponse({
+    description: 'Not the author, and not an admin.',
+  })
   async updatePost(
     @Param('id', ParseUuidPipe) id: string,
     @Body({ schema: updatePostSchema }) post: UpdatePostDto,
     @CurrentUser() user: UserPrincipal,
     @Res() res: Response,
   ): Promise<Response> {
-    await this.postService.update(id, post, user.id);
+    await this.postService.update(id, post, user);
     return res.status(204).send();
   }
 

@@ -32,8 +32,20 @@ export class PostDetailComponent {
   // Arrow functions so each change-detection run re-reads AuthService signals
   // (zoneless templates track signal reads inside called functions).
 
-  /** Matches @HasRoles(USER, ADMIN) on POST/PUT /posts. */
-  protected readonly canEdit = () => this.auth.hasAnyRole(['USER', 'ADMIN']);
+  /**
+   * Matches PUT /posts/:id: the server allows the post's author, or any ADMIN.
+   * The role gate (@HasRoles) runs first, then authorship is checked against the
+   * document, so a logged-in USER viewing someone else's post is refused here
+   * and would receive 403 POST_NOT_AUTHOR from the API.
+   *
+   * Posts created by the data initializers carry no `createdBy`, so only an
+   * ADMIN can edit those -- an empty author never matches a real user id.
+   */
+  protected readonly canEdit = () => {
+    if (this.auth.hasAnyRole(['ADMIN'])) return true;
+    const owner = this.post()?.createdBy;
+    return !!owner && owner === this.auth.currentUser()?.sub;
+  };
   /** Matches @HasRoles(USER) on POST /posts/:id/comments — ADMIN-only accounts are rejected by the server. */
   protected readonly canComment = () => this.auth.hasAnyRole(['USER']);
   /** Matches @HasRoles(ADMIN) on DELETE /posts/:id. */

@@ -1,9 +1,11 @@
 import { INestApplication, StandardSchemaValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Collection } from 'mongodb';
 import mongoose from 'mongoose';
 import { of } from 'rxjs';
 import request from 'supertest';
 import { AppModule } from './../src/app.module';
+import { COMMENT_MODEL } from './../src/database/database.constants';
 import { SendgridService } from './../src/sendgrid/sendgrid.service';
 
 describe('API endpoints testing (e2e)', () => {
@@ -227,6 +229,118 @@ describe('API endpoints testing (e2e)', () => {
         .set('Authorization', 'Bearer ' + jwttoken)
         .send();
       expect(res.status).toBe(404);
+    });
+
+    it('an ADMIN can update a post authored by someone else', async () => {
+      const owner = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ username: 'hantsy', password: 'password' });
+      const created = await request(app.getHttpServer())
+        .post('/posts')
+        .set('Authorization', 'Bearer ' + owner.body.access_token)
+        .send({ title: 'owned by hantsy', content: 'original content' });
+      const uri = created.get('Location') as string;
+
+      const res = await request(app.getHttpServer())
+        .put(uri)
+        .set('Authorization', 'Bearer ' + jwttoken)
+        .send({ title: 'moderated', content: 'moderated content' });
+      expect(res.status).toBe(204);
+    });
+  });
+
+  describe('when a USER edits a post they do not own', () => {
+    it('returns 403 POST_NOT_AUTHOR and leaves the document untouched', async () => {
+      const owner = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ username: 'hantsy', password: 'password' });
+      const created = await request(app.getHttpServer())
+        .post('/posts')
+        .set('Authorization', 'Bearer ' + owner.body.access_token)
+        .send({ title: 'private draft', content: 'original' });
+      const uri = created.get('Location') as string;
+
+      // Register a distinct user so this exercises a genuine non-author rather
+      // than relying on seeded data that another spec may mutate.
+      const username = 'intruder-' + Date.now();
+      await request(app.getHttpServer())
+        .post('/register')
+        .send({
+          username,
+          password: 'password',
+          email: `${username}@example.com`,
+          firstName: 'In',
+          lastName: 'Truder',
+        });
+      const intruder = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ username, password: 'password' });
+      expect(intruder.status).toBe(200);
+
+      const res = await request(app.getHttpServer())
+        .put(uri)
+        .set('Authorization', 'Bearer ' + intruder.body.access_token)
+        .send({ title: 'hacked', content: 'hacked' });
+      expect(res.status).toBe(403);
+      expect(res.body.errorCode).toBe('POST_NOT_AUTHOR');
+
+      const after = await request(app.getHttpServer()).get(uri);
+      expect(after.body.title).toBe('private draft');
+    });
+  });
+
+  describe('comment and cleanup behaviour', () => {
+    let jwttoken: string;
+    beforeEach(async () => {
+      const res = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ username: 'hantsy', password: 'password' });
+      jwttoken = res.body.access_token;
+    });
+
+    it('/posts/:id/comments (POST) returns 404 when the post is absent', async () => {
+      const id = new mongoose.Types.ObjectId();
+      const res = await request(app.getHttpServer())
+        .post('/posts/' + id + '/comments')
+        .set('Authorization', 'Bearer ' + jwttoken)
+        .send({ content: 'orphan attempt' });
+      expect(res.status).toBe(404);
+
+      // Mongo does not enforce the post reference, so without the existence
+      // check this would have persisted a comment pointing at nothing.
+      const stored = await app
+        .get<Collection>(COMMENT_MODEL)
+        .countDocuments({ post: id });
+      expect(stored).toBe(0);
+    });
+
+    it('deleting a post removes its comments', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/posts')
+        .set('Authorization', 'Bearer ' + jwttoken)
+        .send({ title: 'to be deleted', content: 'content' });
+      const uri = created.get('Location') as string;
+      const postId = uri.split('/').pop() as string;
+
+      const comment = await request(app.getHttpServer())
+        .post(uri + '/comments')
+        .set('Authorization', 'Bearer ' + jwttoken)
+        .send({ content: 'a comment' });
+      expect(comment.status).toBe(201);
+
+      const admin = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ username: 'admin', password: 'password' });
+      const del = await request(app.getHttpServer())
+        .delete(uri)
+        .set('Authorization', 'Bearer ' + admin.body.access_token)
+        .send();
+      expect(del.status).toBe(204);
+
+      const orphaned = await app
+        .get<Collection>(COMMENT_MODEL)
+        .countDocuments({ post: postId });
+      expect(orphaned).toBe(0);
     });
   });
 });

@@ -1,5 +1,7 @@
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { Role } from '../../prisma/generated/prisma/client.js';
+import type { UserPrincipal } from '../auth/interface/user-principal.interface';
 import { PrismaService } from '../prisma/prisma.service';
 import { PostService } from './post.service';
 import type { CreatePostDto } from './dto/create-post.dto';
@@ -106,12 +108,28 @@ describe('PostService', () => {
   });
 
   describe('update', () => {
-    it('perform update if post exists', async () => {
-      const toUpdated = { title: 'test title', content: 'test content' };
-      vi.spyOn(prisma.post, 'findUnique').mockResolvedValue({ id: '1' } as any);
+    const toUpdated = { title: 'test title', content: 'test content' };
+    const author = {
+      id: TEST_USER_ID,
+      roles: [Role.USER],
+    } as unknown as UserPrincipal;
+    const admin = {
+      id: 'admin-id',
+      roles: [Role.USER, Role.ADMIN],
+    } as unknown as UserPrincipal;
+    const stranger = {
+      id: 'someone-else',
+      roles: [Role.USER],
+    } as unknown as UserPrincipal;
+
+    it('perform update if post exists and the caller is the author', async () => {
+      vi.spyOn(prisma.post, 'findUnique').mockResolvedValue({
+        id: '1',
+        createdById: TEST_USER_ID,
+      } as any);
       vi.spyOn(prisma.post, 'update').mockResolvedValue({ id: '1' } as any);
 
-      const data = await service.update('1', toUpdated, TEST_USER_ID);
+      const data = await service.update('1', toUpdated, author);
       expect(data).toBeTruthy();
       expect(prisma.post.update).toHaveBeenCalledWith({
         where: { id: '1' },
@@ -119,12 +137,53 @@ describe('PostService', () => {
       });
     });
 
+    it('allow an ADMIN to update a post owned by someone else', async () => {
+      vi.spyOn(prisma.post, 'findUnique').mockResolvedValue({
+        id: '1',
+        createdById: TEST_USER_ID,
+      } as any);
+      vi.spyOn(prisma.post, 'update').mockResolvedValue({ id: '1' } as any);
+
+      await service.update('1', toUpdated, admin);
+      expect(prisma.post.update).toHaveBeenCalledWith({
+        where: { id: '1' },
+        data: expect.objectContaining({ updatedById: 'admin-id' }),
+      });
+    });
+
+    it('throw ForbiddenException POST_NOT_AUTHOR for a non-author USER', async () => {
+      vi.spyOn(prisma.post, 'findUnique').mockResolvedValue({
+        id: '1',
+        createdById: TEST_USER_ID,
+      } as any);
+
+      await expect(
+        service.update('1', toUpdated, stranger),
+      ).rejects.toMatchObject({
+        status: 403,
+        response: { errorCode: 'POST_NOT_AUTHOR' },
+      });
+      expect(prisma.post.update).not.toHaveBeenCalled();
+    });
+
+    it('treat an authorless post (seeded data) as admin-only', async () => {
+      vi.spyOn(prisma.post, 'findUnique').mockResolvedValue({
+        id: '1',
+        createdById: null,
+      } as any);
+
+      await expect(service.update('1', toUpdated, author)).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect(prisma.post.update).not.toHaveBeenCalled();
+    });
+
     it('throw a NotFoundException if post not exists', async () => {
       vi.spyOn(prisma.post, 'findUnique').mockResolvedValue(null);
 
-      await expect(
-        service.update('1', { title: 't', content: 'c' }, TEST_USER_ID),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.update('1', toUpdated, author)).rejects.toThrow(
+        NotFoundException,
+      );
       expect(prisma.post.update).not.toHaveBeenCalled();
     });
   });

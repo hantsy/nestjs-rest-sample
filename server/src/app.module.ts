@@ -17,7 +17,14 @@ import { validationSchema } from './config/validation';
     ConfigModule.forRoot({
       validationSchema,
     }),
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 10 }]),
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60000, limit: 10 }],
+      // The e2e suite drives a single shared app instance through one throttler
+      // bucket, so its cumulative request volume trips the limit and unrelated
+      // later specs start receiving 429s. Rate limiting is the guard library's
+      // own concern, not what those tests assert, so skip it under NODE_ENV=test.
+      skipIf: () => process.env.NODE_ENV === 'test',
+    }),
     DatabaseModule,
     PostModule,
     AuthModule,
