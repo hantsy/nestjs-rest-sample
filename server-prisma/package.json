@@ -23,7 +23,8 @@
     "test:e2e": "vitest run --config test/vitest.e2e.config.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:seed": "tsx prisma/seed.ts"
+    "prisma:seed": "tsx prisma/seed.ts",
+    "migrate:deploy": "prisma migrate deploy"
   },
   "dependencies": {
     "@nestjs/common": "^12.7.2",
@@ -45,6 +46,7 @@
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
     "pg": "^8.23.1",
+    "prisma": "^7.10.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"
@@ -64,7 +66,6 @@
     "@vitest/coverage-v8": "^5.1.2",
     "oxlint": "^1.98.0",
     "prettier": "^3.10.3",
-    "prisma": "^7.10.1",
     "rimraf": "^6.1.5",
     "supertest": "^7.3.2",
     "tsx": "^4.23.16",
