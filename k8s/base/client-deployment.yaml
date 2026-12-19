@@ -27,11 +27,6 @@ spec:
             # `app`, so this single value works for either overlay.
             - name: API_UPSTREAM
               value: http://app:3000
-            # Restrict the official nginx image's template envsubst to this
-            # one variable so nginx runtime variables ($host, $uri, ...) are
-            # never touched by accident.
-            - name: NGINX_ENVSUBST_FILTER
-              value: API_UPSTREAM
           readinessProbe:
             httpGet:
               path: /

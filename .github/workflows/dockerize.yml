@@ -61,9 +61,13 @@ jobs:
         run: kubectl wait --for=condition=available --timeout=120s deployment/client
 
       - name: Smoke test
+        shell: bash
         run: |
           kubectl port-forward svc/client 8080:80 &
           sleep 3
-          curl -s http://localhost:8080/api/v1/posts && echo "SMOKE OK"
-          curl -sf http://localhost:8080/ | grep -q '<app-root>' && echo "SPA OK"
-          curl -sf -H 'Accept: text/html' http://localhost:8080/posts/123 | grep -q '<app-root>' && echo "DEEP LINK OK"
+          curl -fsS http://localhost:8080/api/v1/posts
+          echo "SMOKE OK"
+          curl -fsS http://localhost:8080/ | grep '<app-root>' >/dev/null
+          echo "SPA OK"
+          curl -fsS -H 'Accept: text/html' http://localhost:8080/posts/123 | grep '<app-root>' >/dev/null
+          echo "DEEP LINK OK"

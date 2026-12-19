@@ -20,18 +20,18 @@ spec:
           ports:
             - containerPort: 3000
           env:
-            - name: POSTGRES_PASSWORD
+            - name: POSTGRES_PASSWORD_URL_ENCODED
               valueFrom:
                 secretKeyRef:
                   name: postgres-secret
-                  key: postgres-password
+                  key: postgres-password-url-encoded
             # $(VAR) expansion is done by kubelet from the env var defined
             # above; the DB/user names match k8s/postgres. The schema must be
             # applied manually first (`npx prisma migrate deploy`) — the
             # production image ships no prisma CLI (it is a devDependency).
             # See the root README "Deploy to Kubernetes".
             - name: DATABASE_URL
-              value: 'postgresql://postgres:$(POSTGRES_PASSWORD)@postgres:5432/nestjs_prisma_sample?schema=public'
+              value: 'postgresql://postgres:$(POSTGRES_PASSWORD_URL_ENCODED)@postgres:5432/nestjs_prisma_sample?schema=public'
             - name: PORT
               value: '3000'
             # Same demo behaviour as the root docker-compose.yml: the app

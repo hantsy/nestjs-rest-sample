@@ -15,6 +15,10 @@ RUN npx ng build
 # /etc/nginx/conf.d/default.conf at container start. Set API_UPSTREAM to
 # point the proxy at a backend; the k8s manifests set it to http://app:3000.
 FROM nginx:alpine
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+ENV NGINX_ENVSUBST_FILTER="^(API_UPSTREAM|NGINX_LOCAL_RESOLVERS)$"
+COPY nginx/19-qualify-api-upstream.envsh /docker-entrypoint.d/19-qualify-api-upstream.envsh
+RUN chmod +x /docker-entrypoint.d/19-qualify-api-upstream.envsh
 COPY --from=build /app/dist/client/browser /usr/share/nginx/html
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 EXPOSE 80

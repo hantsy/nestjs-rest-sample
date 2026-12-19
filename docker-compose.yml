@@ -53,7 +53,7 @@ services:
     profiles: ['apps']
     environment:
       API_UPSTREAM: '${API_UPSTREAM:-http://server:3000}'
-      NGINX_ENVSUBST_FILTER: 'API_UPSTREAM'
+    restart: unless-stopped
     ports:
       - '4200:80'
     networks:

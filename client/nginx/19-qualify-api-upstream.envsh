@@ -1,0 +1,17 @@
+#!/bin/sh
+# nginx's runtime resolver does not apply DNS search suffixes. Qualify a
+# short backend name using the pod's service search domain when present.
+api_hostport=${API_UPSTREAM#*://}
+api_host=${api_hostport%%:*}
+case "$api_host" in
+    ''|*[!a-zA-Z0-9-]*) ;;
+    *)
+        api_service_domain=$(awk '$1 == "search" {
+            for (i = 2; i <= NF; i++)
+                if ($i ~ /^[^.]+\.svc\./) { print $i; exit }
+        }' /etc/resolv.conf)
+        if [ -n "$api_service_domain" ]; then
+            export API_UPSTREAM="${API_UPSTREAM%%://*}://${api_host}.${api_service_domain}${api_hostport#"$api_host"}"
+        fi
+        ;;
+esac
