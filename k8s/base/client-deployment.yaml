@@ -19,7 +19,7 @@ spec:
           # nginx serving the built Angular SPA; the routing config ships in
           # the image (see client/nginx/default.conf.template) instead of a
           # ConfigMap so docker-compose and k8s behave identically.
-          image: hantsy/nest-sample-client:latest
+          image: hantsy/nest-rest-sample-client:latest
           ports:
             - containerPort: 80
           env:

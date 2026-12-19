@@ -149,10 +149,10 @@ reverse-proxies the API (see `client/nginx/default.conf.template`).
 
 `k8s/` is organised as kustomize pieces plus one overlay per combination:
 
-| Overlay                              | Backend                                       | Database   |
-| ------------------------------------ | --------------------------------------------- | ---------- |
-| `k8s/overlays/server-client/`        | `server` (`hantsy/nest-sample`)               | MongoDB    |
-| `k8s/overlays/server-prisma-client/` | `server-prisma` (`hantsy/nest-sample-prisma`) | PostgreSQL |
+| Overlay                              | Backend          | Database   |
+| ------------------------------------ | ---------------- | ---------- |
+| `k8s/overlays/server-client/`        | `server/`        | MongoDB    |
+| `k8s/overlays/server-prisma-client/` | `server-prisma/` | PostgreSQL |
 
 Both overlays share `k8s/base/` (the Angular client edge — Deployment /
 Service `client` — plus `app-secret`), and both expose their backend as a
@@ -165,8 +165,8 @@ kind create cluster
 
 # Images: the Dockerize workflow publishes these to Docker Hub; or build
 # locally and load them into kind
-kind load docker-image hantsy/nest-sample:latest
-kind load docker-image hantsy/nest-sample-client:latest
+kind load docker-image hantsy/nest-rest-sample-server:latest
+kind load docker-image hantsy/nest-rest-sample-client:latest
 
 kubectl apply -k k8s/overlays/server-client
 kubectl wait --for=condition=available --timeout=120s \
@@ -176,7 +176,7 @@ kubectl port-forward svc/client 8080:80
 ```
 
 For the Prisma variant, use `kubectl apply -k k8s/overlays/server-prisma-client`
-after loading `hantsy/nest-sample-prisma:latest` as well. **Migrations are not
+after loading `hantsy/nest-rest-sample-server-prisma:latest` as well. **Migrations are not
 applied automatically** — the production image carries no Prisma CLI (it is a
 devDependency), so until the API pods go healthy, run `prisma migrate deploy`
 yourself against the in-cluster PostgreSQL:

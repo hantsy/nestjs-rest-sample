@@ -18,21 +18,21 @@ jobs:
         run: |
           # Build context is each project folder: every project keeps its own
           # Dockerfile and .dockerignore there.
-          docker build -t hantsy/nest-sample:${{ github.sha }} -t hantsy/nest-sample:latest ./server
-          docker build -t hantsy/nest-sample-prisma:${{ github.sha }} -t hantsy/nest-sample-prisma:latest ./server-prisma
-          docker build -t hantsy/nest-sample-client:${{ github.sha }} -t hantsy/nest-sample-client:latest ./client
+          docker build -t hantsy/nest-rest-sample-server:${{ github.sha }} -t hantsy/nest-rest-sample-server:latest ./server
+          docker build -t hantsy/nest-rest-sample-server-prisma:${{ github.sha }} -t hantsy/nest-rest-sample-server-prisma:latest ./server-prisma
+          docker build -t hantsy/nest-rest-sample-client:${{ github.sha }} -t hantsy/nest-rest-sample-client:latest ./client
 
       - name: Login to DockerHub Registry
         run: echo ${{ secrets.DOCKERHUB_PASSWORD }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
 
       - name: Push Docker Images
         run: |
-          docker push hantsy/nest-sample:${{ github.sha }}
-          docker push hantsy/nest-sample:latest
-          docker push hantsy/nest-sample-prisma:${{ github.sha }}
-          docker push hantsy/nest-sample-prisma:latest
-          docker push hantsy/nest-sample-client:${{ github.sha }}
-          docker push hantsy/nest-sample-client:latest
+          docker push hantsy/nest-rest-sample-server:${{ github.sha }}
+          docker push hantsy/nest-rest-sample-server:latest
+          docker push hantsy/nest-rest-sample-server-prisma:${{ github.sha }}
+          docker push hantsy/nest-rest-sample-server-prisma:latest
+          docker push hantsy/nest-rest-sample-client:${{ github.sha }}
+          docker push hantsy/nest-rest-sample-client:latest
 
       - name: Create k8s kind cluster
         uses: helm/kind-action@v1
@@ -41,9 +41,9 @@ jobs:
 
       - name: Load images into kind
         run: |
-          kind load docker-image hantsy/nest-sample:${{ github.sha }} --name nestjs-sample
-          kind load docker-image hantsy/nest-sample-prisma:${{ github.sha }} --name nestjs-sample
-          kind load docker-image hantsy/nest-sample-client:${{ github.sha }} --name nestjs-sample
+          kind load docker-image hantsy/nest-rest-sample-server:${{ github.sha }} --name nestjs-sample
+          kind load docker-image hantsy/nest-rest-sample-server-prisma:${{ github.sha }} --name nestjs-sample
+          kind load docker-image hantsy/nest-rest-sample-client:${{ github.sha }} --name nestjs-sample
 
       # The server-client overlay is the automated smoke-test target; the
       # server-prisma-client overlay needs a manual `prisma migrate deploy`
