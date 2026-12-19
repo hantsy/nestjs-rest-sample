@@ -1,6 +1,6 @@
 site_name: Building RESTful APIs with NestJS
 site_description: Step-by-step guide of creating RESTful APIs using NestJS and Typescript
-repo_url: https://github.com/hantsy/nestjs-sample
+repo_url: https://github.com/hantsy/nestjs-rest-sample
 theme:
   name: material
 nav:
