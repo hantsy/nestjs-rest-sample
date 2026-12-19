@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client
+  labels:
+    app: client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: client
+  template:
+    metadata:
+      labels:
+        app: client
+    spec:
+      containers:
+        - name: client
+          # nginx serving the built Angular SPA; the routing config ships in
+          # the image (see client/nginx/default.conf.template) instead of a
+          # ConfigMap so docker-compose and k8s behave identically.
+          image: hantsy/nest-sample-client:latest
+          ports:
+            - containerPort: 80
+          env:
+            # Both backend variants expose their API through a Service named
+            # `app`, so this single value works for either overlay.
+            - name: API_UPSTREAM
+              value: http://app:3000
+            # Restrict the official nginx image's template envsubst to this
+            # one variable so nginx runtime variables ($host, $uri, ...) are
+            # never touched by accident.
+            - name: NGINX_ENVSUBST_FILTER
+              value: API_UPSTREAM
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 20

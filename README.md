@@ -25,7 +25,19 @@ Features include:
 - [User Registration](./docs/user.md)
 - [Testing NestJS Applications](./docs/testing.md)
 
+## Project Layout
+
+The repository contains three fully independent npm projects (no workspaces):
+
+- `server/` — the NestJS + MongoDB/Mongoose REST API described in this guide
+- `server-prisma/` — a feature-parity variant using Prisma + PostgreSQL
+- `client/` — an Angular SPA that consumes either backend
+
+Repository-wide tooling (husky, commitlint, prettier, docs) lives at the root.
+
 ## Build & Run
+
+### server (MongoDB)
 
 Make sure you have Node.js and npm installed, then run the following commands in the project directory to install dependencies:
 
@@ -58,6 +70,135 @@ npm run test:e2e
 # coverage report
 npm run test:cov
 ```
+
+The API reads `MONGODB_URI`, `JWT_SECRET_KEY`, `JWT_REFRESH_SECRET_KEY`, and
+`SENDGRID_API_KEY` from the environment or a local `server/.env` file
+(`@nestjs/config` loads it automatically). Start MongoDB first if you do not
+have one:
+
+```bash
+# from the repository root
+docker compose up -d mongodb
+```
+
+### server-prisma (PostgreSQL)
+
+Same API surface, different persistence. See
+[`server-prisma/README.md`](./server-prisma/README.md) for details; the short
+version, from `server-prisma/`:
+
+```bash
+npm install
+
+# generate the Prisma client (required before build/test)
+npx prisma generate
+
+# start PostgreSQL (from the repository root: host port 5433)
+docker compose up -d postgres
+
+# copy the defaults into a local .env (DATABASE_URL points at localhost:5433)
+cp .env.example .env
+
+# apply the schema, then run the API
+npx prisma migrate deploy
+npm run start:dev
+```
+
+Tests: `npm run test` (unit) and `npm run test:e2e` (expects PostgreSQL on
+localhost:5433 with migrations applied).
+
+### client (Angular)
+
+From `client/`:
+
+```bash
+npm install
+
+# dev server on http://localhost:4200; proxy.conf.js forwards /auth, /posts,
+# /users, /register, /profile to http://localhost:3000 — works against either
+# backend, but only one at a time can own port 3000
+npm start
+
+# production build -> dist/client/browser
+npm run build
+
+# unit tests (vitest)
+npm test
+```
+
+## Docker Compose
+
+The root [`docker-compose.yml`](./docker-compose.yml) wires the databases plus
+optional containerised apps behind the `apps` profile:
+
+```bash
+# databases only (MongoDB on 27017, PostgreSQL on 5433)
+docker compose up -d
+
+# MongoDB backend + Angular client: http://localhost:4200 (API on 3000)
+docker compose --profile apps up
+
+# Prisma backend + Angular client instead (migrate first, see server-prisma)
+API_UPSTREAM=http://server-prisma:3000 docker compose --profile apps up postgres server-prisma client
+```
+
+The `client` service serves `ng build` output through nginx, which also
+reverse-proxies the API (see `client/nginx/default.conf.template`).
+
+## Kubernetes
+
+`k8s/` is organised as kustomize pieces plus one overlay per combination:
+
+| Overlay                              | Backend                                       | Database   |
+| ------------------------------------ | --------------------------------------------- | ---------- |
+| `k8s/overlays/server-client/`        | `server` (`hantsy/nest-sample`)               | MongoDB    |
+| `k8s/overlays/server-prisma-client/` | `server-prisma` (`hantsy/nest-sample-prisma`) | PostgreSQL |
+
+Both overlays share `k8s/base/` (the Angular client edge — Deployment /
+Service `client` — plus `app-secret`), and both expose their backend as a
+Service named **`app`**, so the single client proxy config works for either
+variant. Deploy the overlay of your choice, e.g. into a
+[`kind`](https://kind.sigs.k8s.io/) cluster:
+
+```bash
+kind create cluster
+
+# Images: the Dockerize workflow publishes these to Docker Hub; or build
+# locally and load them into kind
+kind load docker-image hantsy/nest-sample:latest
+kind load docker-image hantsy/nest-sample-client:latest
+
+kubectl apply -k k8s/overlays/server-client
+kubectl wait --for=condition=available --timeout=120s \
+  deployment/mongodb deployment/nestjs-sample deployment/client
+kubectl port-forward svc/client 8080:80
+# SPA: http://localhost:8080  |  API directly: http://localhost:8080/api/v1/posts
+```
+
+For the Prisma variant, use `kubectl apply -k k8s/overlays/server-prisma-client`
+after loading `hantsy/nest-sample-prisma:latest` as well. **Migrations are not
+applied automatically** — the production image carries no Prisma CLI (it is a
+devDependency), so until the API pods go healthy, run `prisma migrate deploy`
+yourself against the in-cluster PostgreSQL:
+
+```bash
+kubectl port-forward svc/postgres 5432:5432 &
+
+# from server-prisma/ — the password matches the placeholder in
+# k8s/postgres/postgres-secret.yaml; see the secrets note below
+DATABASE_URL='postgresql://postgres:placeholder-postgres-password@localhost:5432/nestjs_prisma_sample?schema=public' \
+  npx prisma migrate deploy
+```
+
+`SEED_DATABASE=true` is set in `k8s/server-prisma/app-deployment.yaml`, so the
+API wipes and reseeds demo users/posts on every boot (same behaviour as the
+docker-compose setup).
+
+> **Secrets**: `k8s/base/app-secret.yaml` and `k8s/postgres/postgres-secret.yaml`
+> contain base64 **placeholders** only. Replace every value with real secrets
+> before deploying anywhere that is not a throwaway cluster, ideally outside
+> git (`kubectl create secret ... --from-literal`, sealed secrets, external
+> secrets, ...).
 
 ## References
 

@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# The MongoDB-backed NestJS API (../server, image hantsy/nest-sample).
+# The Service MUST stay named `app`: the client edge proxies to it, and that
+# one proxy config serves either backend variant.
+resources:
+  - app-deployment.yaml
+  - app-service.yaml
