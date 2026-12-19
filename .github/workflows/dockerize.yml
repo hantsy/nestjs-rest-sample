@@ -45,9 +45,13 @@ jobs:
           kind load docker-image hantsy/nest-rest-sample-server-prisma:${{ github.sha }} --name nest-rest-sample
           kind load docker-image hantsy/nest-rest-sample-client:${{ github.sha }} --name nest-rest-sample
 
-      # The server-client overlay is the automated smoke-test target; the
-      # server-prisma-client overlay needs a manual `prisma migrate deploy`
-      # step (see README) and is not cluster-tested here.
+      # Both overlays are cluster-tested below. They install resources with
+      # identical names (client Deployment/Service, app Service, app-secret),
+      # so they cannot coexist in one namespace: the Mongo overlay is torn
+      # down before the Prisma overlay is applied into the same (default)
+      # namespace of the same kind cluster. That keeps image loading at one
+      # pass and tests each overlay as a from-scratch install; the Mongo stack
+      # holds no PVCs (mongodb uses emptyDir), so the teardown is complete.
       - name: Apply k8s manifests
         run: kubectl apply -k k8s/overlays/server-client/
 
@@ -64,6 +68,7 @@ jobs:
         shell: bash
         run: |
           kubectl port-forward svc/client 8080:80 &
+          PF_PID=$!
           sleep 3
           curl -fsS http://localhost:8080/api/v1/posts
           echo "SMOKE OK"
@@ -71,3 +76,51 @@ jobs:
           echo "SPA OK"
           curl -fsS -H 'Accept: text/html' http://localhost:8080/posts/123 | grep '<app-root>' >/dev/null
           echo "DEEP LINK OK"
+          # Release 8080 before the Prisma phase port-forwards again.
+          kill "$PF_PID" 2>/dev/null || true
+
+      # Variant 2: Prisma/PostgreSQL backend + same client edge. The backend
+      # Deployment's initContainers gate on postgres and run
+      # `prisma migrate deploy`, so `deployment/server-prisma` going Available
+      # proves the migrations applied inside the cluster.
+      - name: Tear down MongoDB overlay
+        run: kubectl delete -k k8s/overlays/server-client/ --wait=true --timeout=180s
+
+      - name: Apply Prisma k8s manifests
+        run: kubectl apply -k k8s/overlays/server-prisma-client/
+
+      - name: Wait for PostgreSQL
+        run: kubectl wait --for=condition=available --timeout=180s deployment/postgres
+
+      - name: Wait for server-prisma
+        run: kubectl wait --for=condition=available --timeout=240s deployment/server-prisma
+
+      - name: Wait for client
+        run: kubectl wait --for=condition=available --timeout=120s deployment/client
+
+      - name: Assert migrations ran
+        shell: bash
+        run: |
+          kubectl logs deploy/server-prisma -c prisma-migrate | tail -n 20
+          APPLIED=$(kubectl exec deploy/postgres -- \
+            psql -U postgres -d nestjs_prisma_sample -tAc \
+            "select count(*) from _prisma_migrations where finished_at is not null")
+          echo "applied migrations: $APPLIED"
+          test "$APPLIED" -ge 1
+
+      - name: Smoke test (prisma)
+        shell: bash
+        run: |
+          kubectl port-forward svc/client 8080:80 &
+          PF_PID=$!
+          sleep 3
+          # The API being up only proves it started; the seeded titles prove
+          # the schema existed when SEED_DATABASE reseeded at boot, i.e. the
+          # initContainer migrations really applied.
+          curl -fsS http://localhost:8080/api/v1/posts | grep -q 'Generate a NestJS project'
+          echo "SEEDED POSTS OK"
+          curl -fsS http://localhost:8080/ | grep '<app-root>' >/dev/null
+          echo "SPA OK"
+          curl -fsS -H 'Accept: text/html' http://localhost:8080/posts/123 | grep '<app-root>' >/dev/null
+          echo "DEEP LINK OK"
+          kill "$PF_PID" 2>/dev/null || true

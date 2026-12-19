@@ -93,5 +93,10 @@ npm run test:e2e
 
 ## Docker
 
-The project `Dockerfile` builds the app with `npm ci --ignore-scripts` plus an
-explicit `npx prisma generate` step (the generated client is not committed).
+The project `Dockerfile` builds the app in a `npm ci --ignore-scripts` build
+stage plus an explicit `npx prisma generate` step (the generated client is not
+committed). The production stage installs with `npm ci --omit=dev` **without**
+`--ignore-scripts`, so `@prisma/engines`' postinstall bakes the schema-engine
+binary into the image and the Kubernetes `prisma-migrate` initContainer can run
+`npm run migrate:deploy` with no runtime downloads (see the root README
+"Kubernetes").

@@ -14,6 +14,46 @@ spec:
       labels:
         app: server-prisma
     spec:
+      # initContainers run strictly in order, and the app container only
+      # starts once all of them exit 0 — so the schema is guaranteed to exist
+      # before the API boots (SEED_DATABASE=true queries users/posts at
+      # startup).
+      initContainers:
+        # Readiness gate: the postgres Service resolves as soon as the
+        # Endpoint exists, not as soon as the server accepts connections.
+        # pg_isready over TCP rides out both the initdb phase (the temp
+        # server listens on the unix socket only) and crash recovery
+        # (answers "rejecting connections", non-zero exit).
+        - name: wait-for-postgres
+          image: postgres:17-alpine
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h postgres -p 5432 -U postgres; do
+                echo "waiting for postgres to accept connections"
+                sleep 2
+              done
+        - name: prisma-migrate
+          # Same image as the app container: the prisma CLI is a production
+          # dependency and the schema-engine binary is baked in at build time
+          # (see server-prisma/Dockerfile) — no egress needed here.
+          # `migrate deploy` reads prisma/schema.prisma + prisma/migrations
+          # and the DATABASE_URL below via prisma.config.ts; applied
+          # migrations are recorded in _prisma_migrations, making reruns
+          # no-ops, so this is safe on every pod (re)start.
+          image: hantsy/nest-rest-sample-server-prisma:latest
+          command: ['npm', 'run', 'migrate:deploy']
+          env:
+            - name: POSTGRES_PASSWORD_URL_ENCODED
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: postgres-password-url-encoded
+            # Same $(VAR) construction as the app container below; DB/user
+            # names match k8s/postgres.
+            - name: DATABASE_URL
+              value: 'postgresql://postgres:$(POSTGRES_PASSWORD_URL_ENCODED)@postgres:5432/nestjs_prisma_sample?schema=public'
       containers:
         - name: app
           image: hantsy/nest-rest-sample-server-prisma:latest
@@ -25,11 +65,6 @@ spec:
                 secretKeyRef:
                   name: postgres-secret
                   key: postgres-password-url-encoded
-            # $(VAR) expansion is done by kubelet from the env var defined
-            # above; the DB/user names match k8s/postgres. The schema must be
-            # applied manually first (`npx prisma migrate deploy`) — the
-            # production image ships no prisma CLI (it is a devDependency).
-            # See the root README "Deploy to Kubernetes".
             - name: DATABASE_URL
               value: 'postgresql://postgres:$(POSTGRES_PASSWORD_URL_ENCODED)@postgres:5432/nestjs_prisma_sample?schema=public'
             - name: PORT

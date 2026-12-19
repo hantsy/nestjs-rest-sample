@@ -176,19 +176,25 @@ kubectl port-forward svc/client 8080:80
 ```
 
 For the Prisma variant, use `kubectl apply -k k8s/overlays/server-prisma-client`
-after loading `hantsy/nest-rest-sample-server-prisma:latest` as well. **Migrations are not
-applied automatically** — the production image carries no Prisma CLI (it is a
-devDependency), so until the API pods go healthy, run `prisma migrate deploy`
-yourself against the in-cluster PostgreSQL:
+after loading `hantsy/nest-rest-sample-server-prisma:latest` as well. Migrations
+are applied **automatically**: a `prisma-migrate` initContainer in the
+`server-prisma` Deployment runs `npm run migrate:deploy` (the prisma CLI is a
+production dependency of the image, and its schema-engine binary is baked in
+at build time) after a `wait-for-postgres` initContainer confirms the database
+accepts connections:
 
 ```bash
-kubectl port-forward svc/postgres 5432:5432 &
+kind load docker-image hantsy/nest-rest-sample-server-prisma:latest
 
-# from server-prisma/ — the password matches the placeholder in
-# k8s/postgres/postgres-secret.yaml; see the secrets note below
-DATABASE_URL='postgresql://postgres:placeholder-postgres-password@localhost:5432/nestjs_prisma_sample?schema=public' \
-  npx prisma migrate deploy
+kubectl apply -k k8s/overlays/server-prisma-client
+kubectl wait --for=condition=available --timeout=180s \
+  deployment/postgres deployment/server-prisma deployment/client
+kubectl port-forward svc/client 8080:80
 ```
+
+Applied migrations are recorded in `_prisma_migrations`, so the initContainer
+is a no-op on subsequent pods. `kubectl logs deploy/server-prisma -c
+prisma-migrate` shows what ran.
 
 `SEED_DATABASE=true` is set in `k8s/server-prisma/app-deployment.yaml`, so the
 API wipes and reseeds demo users/posts on every boot (same behaviour as the

@@ -5,8 +5,9 @@ kind: Kustomization
 # client edge. Same Deployment and Service (`app`) names as
 # the other overlay — the two are mutually exclusive installs, and the shared
 # `app` Service name is what lets one client proxy config serve either one.
-# After deploying, apply the Prisma schema manually before the API becomes
-# healthy (see the root README "Deploy to Kubernetes").
+# Prisma migrations are applied automatically by an initContainer in the
+# backend Deployment once PostgreSQL accepts connections (see
+# k8s/server-prisma/app-deployment.yaml); no manual step.
 resources:
   - ../../base
   - ../../server-prisma
