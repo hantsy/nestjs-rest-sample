@@ -1,10 +1,7 @@
 # Externalizing the configuration
 
 !!! note "NestJS version"
-This guide was written for **NestJS 7** (mid-2020). Code samples, file paths
-and dependency versions are preserved exactly as they were for that release,
-so they deliberately differ from the current master branch, which runs
-NestJS 12 with the application under the server directory.
+    This guide uses the older **NestJS 7**.
 
 So far, all the configuration in our application works only for the local development environment, and the values are hard-coded.
 
@@ -106,7 +103,7 @@ export class DatabaseModule { }
 ```
 
 !!! info "Global vs scoped configuration"
-The NestJS ConfigModule can also load the configuration globally, but here we deliberately do not want to expose the mongodb config to other modules.
+    The NestJS ConfigModule can also load the configuration globally, but here we deliberately do not want to expose the mongodb config to other modules.
 
 Then change the database connection providers like this.
 
