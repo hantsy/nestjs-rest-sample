@@ -1,10 +1,7 @@
 # Connecting to MongoDB
 
 !!! note "NestJS version"
-This guide was written for **NestJS 7** (mid-2020). Code samples, file paths
-and dependency versions are preserved exactly as they were for that release,
-so they deliberately differ from the current master branch, which runs
-NestJS 12 with the application under the server directory.
+    This guide uses the older **NestJS 7**.
 
 In the last post, we created a RESTful API application with simple CRUD functionality. In this post, we will extend it:
 
@@ -202,7 +199,7 @@ export class PostController {
 ```
 
 !!! warning "No native Observable support"
-Unfortunately, the Mongoose API has no built-in RxJS `Observable` support. If you want to stick with RxJS, you have to use `from` to wrap an existing `Promise` into an `Observable`. Check [this topic on stackoverflow to know more details about the difference between Promise and Observable](https://stackoverflow.com/questions/37364973/what-is-the-difference-between-promises-and-observables).
+    Unfortunately, the Mongoose API has no built-in RxJS `Observable` support. If you want to stick with RxJS, you have to use `from` to wrap an existing `Promise` into an `Observable`. Check [this topic on stackoverflow to know more details about the difference between Promise and Observable](https://stackoverflow.com/questions/37364973/what-is-the-difference-between-promises-and-observables).
 
 ## Run the application
 
@@ -481,7 +478,7 @@ In the code above,
 - Assertions such as `toBeCalledWith` work on mocked and spied objects.
 
 !!! info
-Working mostly as a Java/Spring developer, constructing even such a simple Jest-based test was not easy for me; [jmcdo29/testing-nestjs](https://github.com/jmcdo29/testing-nestjs) was very helpful in getting me into Jest testing.
+    Working mostly as a Java/Spring developer, constructing even such a simple Jest-based test was not easy for me; [jmcdo29/testing-nestjs](https://github.com/jmcdo29/testing-nestjs) was very helpful in getting me into Jest testing.
 
     Jest's mocking is quite different from Mockito in Java. Luckily, there is ts-mockito, which ports Mockito to the TypeScript world — see [this link](https://github.com/NagRock/ts-mockito) for more details.
 
@@ -675,7 +672,7 @@ describe('Post Controller', () => {
 The code above is closer to what we wrote in the first article — simple and easy to understand.
 
 !!! tip
-To ensure the fake PostService has the exact method signatures of the real PostService, it is better to define the methods in an interface if you prefer this approach.
+    To ensure the fake PostService has the exact method signatures of the real PostService, it is better to define the methods in an interface if you prefer this approach.
 
 I mentioned _ts-mockito_ earlier; for me it is the quickest way to get a Mockito-style test going.
 

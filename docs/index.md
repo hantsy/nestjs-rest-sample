@@ -1,10 +1,7 @@
 # Building RESTful APIs with NestJS
 
 !!! note "NestJS version"
-This guide was written for **NestJS 7** (mid-2020). The code samples, file
-paths and dependency versions in every chapter are preserved exactly as they
-were for that release, so they deliberately differ from the current master
-branch, which runs NestJS 12 with the application under the server directory.
+    This guide uses the older **NestJS 7**.
 
 - [Getting Started](./first.md)
 - [Connecting to MongoDB](./mongo.md)
@@ -13,3 +10,4 @@ branch, which runs NestJS 12 with the application under the server directory.
 - [Externalizing the configuration](./config.md)
 - [Handling user registration](./user.md)
 - [Testing NestJS applications](./testing.md)
+- [Migrating NestJS REST APIs from MongoDB to Prisma and PostgreSQL](./prisma.md)

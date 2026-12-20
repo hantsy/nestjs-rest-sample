@@ -1,10 +1,7 @@
 # Handling user registration
 
 !!! note "NestJS version"
-This guide was written for **NestJS 7** (mid-2020). Code samples, file paths
-and dependency versions are preserved exactly as they were for that release,
-so they deliberately differ from the current master branch, which runs
-NestJS 12 with the application under the server directory.
+    This guide uses the older **NestJS 7**.
 
 In the previous posts, the sample user data was initialized by a service that listens for the `OnMoudleInit` event.
 
@@ -139,7 +136,7 @@ In the code above, `@IsNotEmpty()`, `@IsEmail`, `@MinLength()`, `@MaxLength()`, 
 - `@Matches()` is flexible enough for custom regular-expression matches
 
 !!! info
-For more on using class-validator, see the [typestack/class-validator](https://github.com/typestack/class-validator) project for details.
+    For more on using class-validator, see the [typestack/class-validator](https://github.com/typestack/class-validator) project for details.
 
 In the previous posts, we applied a global `ValidationPipe` to the `bootstrap` function in the `main.ts` entry file. When registering with invalid data, it will return a 400 error.
 
@@ -438,7 +435,7 @@ export default registerAs('sendgrid', () => ({
 ```
 
 !!! info
-Sign up for SendGrid and generate an API key for your application to send emails.
+    Sign up for SendGrid and generate an API key for your application to send emails.
 
 Declare the SendGrid-related config, provider, and service in `SendgridModule`.
 
@@ -475,7 +472,7 @@ Change the register method in `UserService`.
 ```
 
 !!! info
-The templateId is the id of the template managed by SendGrid, which has a great web UI for composing and managing email templates.
+    The templateId is the id of the template managed by SendGrid, which has a great web UI for composing and managing email templates.
 
 Ideally, a user registration process should be split into two steps.
 

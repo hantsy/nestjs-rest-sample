@@ -25,6 +25,7 @@ Features include:
 - [Externalizing Configuration](./docs/config.md)
 - [User Registration](./docs/user.md)
 - [Testing NestJS Applications](./docs/testing.md)
+- [Migrating NestJS REST APIs from MongoDB to Prisma and PostgreSQL](./docs/prisma.md)
 
 ## Project Layout
 

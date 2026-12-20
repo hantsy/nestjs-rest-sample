@@ -1,5 +1,4 @@
 {
-  'singleQuote': true,
-  'trailingComma': 'all',
-  'embeddedLanguageFormatting': 'off',
+  "singleQuote": true,
+  "trailingComma": "all"
 }
