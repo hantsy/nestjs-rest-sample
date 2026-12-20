@@ -1,22 +1,28 @@
 # Externalizing the configuration
 
-Till now, all configurations in our application is working for the local development environment, but they are written in hard codes. 
+!!! note "NestJS version"
+This guide was written for **NestJS 7** (mid-2020). Code samples, file paths
+and dependency versions are preserved exactly as they were for that release,
+so they deliberately differ from the current master branch, which runs
+NestJS 12 with the application under the server directory.
 
-In the development and deployment stages of a real world application,  we have to consider a  flexible way to alter the configurations in the production environment without any code changes while the application is deployed continuously through a predefined delivery pipeline. 
+So far, all the configuration in our application works only for the local development environment, and the values are hard-coded.
 
-Nestjs provides excellent configuration support, thus your application can read the configuration values from environment variables,  a *.env* file, etc. More info about the configuration, check  the [Configuration ](https://docs.nestjs.com/techniques/configuration) chapter from the Nestjs official docs.
+In the development and deployment stages of a real-world application, we need a flexible way to change the production configuration without any code changes, as the application is deployed continuously through a predefined delivery pipeline.
 
-In this post, we will move our hard-coded configuration we've used in the previous posts to a central place and organize them with the NestJS configuration facilities.
+NestJS provides excellent configuration support: your application can read configuration values from environment variables, a _.env_ file, and more. For details, see the [Configuration](https://docs.nestjs.com/techniques/configuration) chapter of the official NestJS documentation.
 
-## Introduce to ConfigModule
+In this post, we will move the configuration values hard-coded in the previous posts into a central place, organized with the NestJS config facilities.
 
-First of all, install `@nestjs/config` package.
+## Introduction to ConfigModule
+
+First of all, install the `@nestjs/config` package.
 
 ```bash
 npm install @nestjs/config
 ```
 
-Simply, import  `ConfigModule` in the top-level `AppModule`.
+Simply import `ConfigModule` in the top-level `AppModule`.
 
 ```typescript
 
@@ -29,13 +35,13 @@ import { ConfigModule } from '@nestjs/config';
 export class AppModule {}
 ```
 
-It will register a `ConfigService`  for you to read configuration properties by calling its `get` method.
+This registers a `ConfigService` you can use to read configuration properties via its `get` method.
 
 ```typescript
 configService.get<string>('MONGO_URI')
 ```
 
-Internally, Nestjs will scan `.env` file in the root folder. 
+Internally, NestJS reads the `.env` file in the project root.
 
 The following is a sample of the content of the `.env` file.
 
@@ -43,7 +49,7 @@ The following is a sample of the content of the `.env` file.
 MONGO_URI=mongodb://localhost/blog
 ```
 
-If you want to read configuration from an environment-aware file, eg. `.dev.env` for development phase, then configure the location in `ConfigModule`.
+If you want to read configuration from an environment-specific file, e.g. `.dev.env` for the development phase, configure its location in `ConfigModule`.
 
 ```typescript
 ConfigModule.forRoot({
@@ -51,15 +57,15 @@ ConfigModule.forRoot({
 });
 ```
 
-For the container deployment or cloud deployment, setup configuration in a config server or as environment variables or  K8s *ConfigMap* is more popular. 
+For container or cloud deployments, it is more common to supply the configuration through a config server, environment variables, or a K8s _ConfigMap_.
 
 ## Externalizing application configurations
 
-Personally, I prefer use a default hard-coded configuration in the development phase, and use environmental variables to override it in the production.
+Personally, I prefer to keep a hard-coded default configuration for the development phase and override it with environment variables in production.
 
-Nestjs also support load custom configuration where it can read configurations from the environment variables freely.
+NestJS also supports loading custom configuration, reading values from environment variables as needed.
 
-In the `AppModule`, disable  `.env` file support for `ConfigModule`.
+In the `AppModule`, disable `.env` file support for `ConfigModule`.
 
 ```typescript
 @Module({
@@ -70,9 +76,9 @@ In the `AppModule`, disable  `.env` file support for `ConfigModule`.
 export class AppModule{}
 ```
 
-Then create a *config* folder to organize all configurations in this application.
+Then create a _config_ folder to organize all configuration files of this application.
 
-In the config folder, add a new configuration for *Mongo* database.
+In the config folder, add a new configuration for the _Mongo_ database.
 
 ```typescript
 //config/mongodb.config.ts
@@ -84,9 +90,9 @@ export default registerAs('mongodb', () => ({
 }));
 ```
 
-Here we use `registerAs`  to group the configurations related to the context *mongodb*.
+Here we use `registerAs` to group all configuration keys under the _mongodb_ namespace.
 
-In the `DatabaseModule`, load the *mongodb* configuration.
+In the `DatabaseModule`, load the _mongodb_ configuration.
 
 ```typescript
 import { databaseConnectionProviders } from './database-connection.providers';
@@ -99,9 +105,10 @@ import { databaseConnectionProviders } from './database-connection.providers';
 export class DatabaseModule { }
 ```
 
-> You can also use Nestjs ConfigModule to load the configuration globally, but here we do not want to expose the mongodb config to other modules.
+!!! info "Global vs scoped configuration"
+The NestJS ConfigModule can also load the configuration globally, but here we deliberately do not want to expose the mongodb config to other modules.
 
-And change the database connection providers like this.
+Then change the database connection providers like this.
 
 ```typescript
 import { ConfigType } from '@nestjs/config';
@@ -124,9 +131,9 @@ export const databaseConnectionProviders = [
 ];
 ```
 
-In the above codes, provide a  token  `mongodbConfig.KEY`, you can inject a config instance as type `ConfigType<typeof mongodbConfig>`  in the factory method, then you can read the configuration in a **type safe** way via `dbConfig.uri`.
+In the code above, the provider declares the token `mongodbConfig.KEY`, which lets you inject the config instance as type `ConfigType<typeof mongodbConfig>` in the factory method and read the configuration in a **type-safe** way via `dbConfig.uri`.
 
-Similarly, create a configuration for the JWT authentication, move the existing JWT options into this configuration file.
+Similarly, create a configuration for JWT authentication and move the existing JWT options into this file.
 
 ```typescript
 //config/jwt.config.ts
@@ -165,7 +172,7 @@ import jwtConfig from '../config/jwt.config';
 export class AuthModule {}
 ```
 
-And open *jwt.stretagy.ts* file, change the value of **secretOrKey** to read from `jwtConfig`.
+And open the _jwt.stretagy.ts_ file, then change the value of **secretOrKey** to read from `jwtConfig`.
 
 ```typescript
 import jwtConfig from '../../config/jwt.config';
@@ -185,13 +192,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 }
 ```
 
-In a production environment, it is easy to change these settings by simply declaring an environment variables like this.
+In a production environment, these settings can be changed simply by declaring environment variables like this.
 
 ```base
 export MONGODB_URI=mongodb://localhost:27019/blog
 ```
 
-Or set it in the docker-compose file like this.
+Or set them in the docker-compose file like this.
 
 ```typescript
 version: '3.8' # specify docker-compose version
@@ -203,13 +210,11 @@ services:
 	//...
 ```
 
-We will start a new topic of deployment in the further posts.
-
-
+Deployment will be covered as a new topic in a future post.
 
 ## Testing configurations
 
-An example of `jwt-config.spec.ts`.
+Here is an example of testing the configuration in `jwt-config.spec.ts`.
 
 ```typescript
 import { ConfigModule, ConfigType } from '@nestjs/config';
@@ -237,7 +242,4 @@ describe('jwtConfig', () => {
 });
 ```
 
-Grab [the source codes from my github](https://github.com/hantsy/nestjs-sample), switch to branch [feat/config](https://github.com/hantsy/nestjs-sample/blob/feat/config).
-
-
-
+Grab [the source code from my GitHub](https://github.com/hantsy/nestjs-sample) and switch to the branch [feat/config](https://github.com/hantsy/nestjs-sample/blob/feat/config).

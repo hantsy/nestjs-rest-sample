@@ -1,12 +1,18 @@
-# Testing Nestjs applications
+# Testing NestJS applications
 
-In the previous posts,  I have write a lot of testing codes to verify if  our application is working as expected.
+!!! note "NestJS version"
+This guide was written for **NestJS 7** (mid-2020). Code samples, file paths
+and dependency versions are preserved exactly as they were for that release,
+so they deliberately differ from the current master branch, which runs
+NestJS 12 with the application under the server directory.
 
-Nestjs provides integration with with [Jest](https://github.com/facebook/jest) and [Supertest](https://github.com/visionmedia/supertest) out-of-the-box, and testing harness for unit testing and  end-to-end (e2e) test.
+In the previous posts, I wrote a lot of test code to verify that the application works as expected.
 
-##  Nestjs test harness
+NestJS ships with out-of-the-box integration for [Jest](https://github.com/facebook/jest) and [Supertest](https://github.com/visionmedia/supertest), plus a testing harness for unit tests and end-to-end (e2e) tests.
 
-Like the Angular 's `TestBed`, Nestjs provide a similar `Test` facilities to assemble the Nestjs components for your testing codes.
+## NestJS test harness
+
+Like Angular's `TestBed`, NestJS provides a similar `Test` facility for assembling NestJS components in your tests.
 
 ```typescript
 beforeEach(async () => {
@@ -21,13 +27,13 @@ beforeEach(async () => {
 
 ```
 
-Similar to the attributes in the `@Module` decorator, `creatTestingModule` defines the components that will be used in the tests.
+Similar to the attributes of the `@Module` decorator, `creatTestingModule` declares the components that will be used in the tests.
 
-We have demonstrated the methods to test a service in Nestjs applications, eg. in the `post.service.spec.ts`.
+We have already seen how to test a service in a NestJS application, e.g. in `post.service.spec.ts`.
 
-To isolate the dependencies in a service,  there are several approaches.
+There are several approaches to isolating the dependencies of a service:
 
-* Create a fake service to replace the real service, assemble it in the `providers` .
+- Create a fake service to replace the real one, and register it in the `providers` .
 
   ```typescript
   providers: [
@@ -38,7 +44,7 @@ To isolate the dependencies in a service,  there are several approaches.
   ],
   ```
 
-* Use a mock instance instead.
+- Use a mock instance instead.
 
   ```type
   providers: [
@@ -49,16 +55,17 @@ To isolate the dependencies in a service,  there are several approaches.
   ],
   ```
 
-* For simple service providers, you can escape from the Nestjs harness, and create a simple fake dependent service, and use `new` to instantize your service in the  `setup` hooks.
+- For simple service providers, you can step outside the NestJS harness: create a fake dependency and instantiate your service directly with `new` in the `setup` hooks.
 
-You can also import a module in `Test.createTestingModule`.
+You can also import modules in `Test.createTestingModule`.
 
 ```typescript
 Test.createTestingModule({
         imports: []
        })
 ```
-To replace some service in the imported modules, you can `override` it.
+
+To replace a service defined in an imported module, call `override` on the testing module builder.
 
 ```typescript
 Test.createTestingModule({
@@ -69,13 +76,13 @@ Test.createTestingModule({
 
 ## Jest Tips and Tricks
 
-Nestjs testing is heavily dependent on Jest framework.  I have spent a lot of time to research testing all components in Nestjs applications.
+NestJS testing relies heavily on Jest. I spent a lot of time working out how to test every kind of component in a NestJS application.
 
 ### Mocking external classes or functions
 
-For example the  `mongoose.connect` will require a real mongo server to connect, to mock the `createConnection` of `mongoose`.
+For example, `mongoose.connect` requires a real MongoDB server to connect to, so mock the `createConnection` of `mongoose` instead.
 
-Set up mocks before importing it.
+Set up the mocks before importing the module.
 
 ```typescript
 jest.mock('mongoose', () => ({
@@ -89,7 +96,8 @@ jest.mock('mongoose', () => ({
 import { Connection, createConnection } from 'mongoose';
 //
 ```
-When a database provider is instantized, assert the `createConnection` is called.
+
+When the database provider is instantiated, assert that `createConnection` was called.
 
 ```typescript
 it('connect is called', () => {
@@ -104,11 +112,11 @@ it('connect is called', () => {
 })
 ```
 
- ### Mock parent classes through prototype
+### Mock parent classes through the prototype
 
 Have a look at the local auth guard tests.
 
-Mock the method `canActivate` in the parent  prototype.
+Mock the `canActivate` method on the parent prototype.
 
 ```typescript
 describe('LocalAuthGuard', () => {
@@ -130,11 +138,9 @@ describe('LocalAuthGuard', () => {
 });
 ```
 
+### Extract functionality into standalone functions where possible
 
-
-### Extract the functionality into functions as possible
-
-Let's have a look at the `user.model.ts`. Extract the pre `save` hook method and custom `comparePassword` method into standalone functions.
+Take a look at `user.model.ts`: the pre-`save` hook and the custom `comparePassword` method are extracted into standalone functions.
 
 ```typescript
 async function preSaveHook(next) {
@@ -158,7 +164,7 @@ function comparePasswordMethod(password: string): Observable<boolean> {
 UserSchema.methods.comparePassword = comparePasswordMethod;
 ```
 
-It is easy to test them like simple functions.
+They are then easy to test like plain functions.
 
 ```typescript
 describe('preSaveHook', () => {
@@ -189,13 +195,11 @@ describe('preSaveHook', () => {
 });
 ```
 
-
-
 ## End-to-end testing
 
-Nestjs integrates supertest to send a request to the server side.
+NestJS works together with Supertest to send requests against the running application.
 
-Use `beforeAll` and `afterAll` to start and stop the application,  use `request` to send a http request to the server and assert the response result.
+Use `beforeAll` and `afterAll` to start and stop the application, then use `request` to send an HTTP request to the server and assert on the response.
 
 ```typescript
 import * as request from 'supertest';
@@ -227,4 +231,4 @@ describe('API endpoints testing (e2e)', () => {
 }
 ```
 
-More details for the complete e2e tests, check Nestjs 's [test folder](https://github.com/hantsy/nestjs-sample/tree/master/test).
+For more details, see the complete e2e tests in the [test folder](https://github.com/hantsy/nestjs-sample/tree/feat/user/test).

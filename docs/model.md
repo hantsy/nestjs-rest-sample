@@ -1,27 +1,33 @@
 # Dealing with model relations
 
-We have added authentication in our application in the last post,  you maybe have a question, can I  add some fields to `Post` document and remember the user who created it and the one who updated it at the last time.
+!!! note "NestJS version"
+This guide was written for **NestJS 7** (mid-2020). Code samples, file paths
+and dependency versions are preserved exactly as they were for that release,
+so they deliberately differ from the current master branch, which runs
+NestJS 12 with the application under the server directory.
 
-When I come to the `Post` model, and try to add fields to setup the auditors, I can not find a simple way to do this. After researching and consulting from the Nestjs channel in Discord, I was told that the `@nestjs/mongoose` can not deal with the relations between Documents.
+In the last post we added authentication to the application. You may be wondering: can I add some fields to the `Post` document that remember the user who created it, and the one who last updated it?
 
-There are some suggestions I got from the community.
+When I came to the `Post` model and tried to add fields to set up the auditors, I could not find a simple way to do it. After some research and a question in the NestJS channel on Discord, I was told that `@nestjs/mongoose` cannot deal with the relations between documents.
 
-* Use  [Typegoose](https://github.com/typegoose/typegoose) instead of `@nestjs/mongoose`, check the [typegoose doc](https://typegoose.github.io/typegoose/) for more details. More effectively, there is a [nestjs-typegoose](https://github.com/kpfromer/nestjs-typegoose) to assist you to bridge typegoose to the Nestjs world.
-* Give up `@nestjs/mongoose`  and turn back to use the raw `mongoose` APIs instead.
+Here are the suggestions I got from the community.
 
-I have some experience of express and mongoose written in legacy ES5, so in this post I will try to switch to use the pure Mongoose API to replace the modeling codes we have done in the previous post. With the help  of `@types/mongoose`, it is easy to apply static types on the mongoose schemas , documents and models.
+- Use [Typegoose](https://github.com/typegoose/typegoose) instead of `@nestjs/mongoose` — see the [typegoose doc](https://typegoose.github.io/typegoose/) for details. There is also [nestjs-typegoose](https://github.com/kpfromer/nestjs-typegoose), which bridges Typegoose to the NestJS world.
+- Give up `@nestjs/mongoose` and fall back to the raw `mongoose` APIs instead.
 
-## Redefining the models with Mongoose API
+I have some experience of Express and Mongoose written in legacy ES5, so in this post I will switch to the pure Mongoose API to replace the modeling code from the previous post. With the help of `@types/mongoose`, it is easy to apply static types to the Mongoose schemas, documents, and models.
 
-We will follow the following steps to clean the codes of  models one by one .
+## Redefining the models with the Mongoose API
 
-1. Clean the document definition interface.
-2.  Redefine the schema for related documents using Mongoose APIs.
-3. Define mongoose Models and provide them in the Nestjs IOC engine. 
-4. Create a custom provider for connecting to Mongo  using Mongoose APIs.
-5. Remove the `@nestjs/mongoose` dependency finally.
+We will clean up the model code one by one, following these steps.
 
-Firstly let's have a look at `Post`, in the `post.model.ts`, fill the following content:
+1. Clean up the document definition interfaces.
+2. Redefine the schema for the related documents using the Mongoose APIs.
+3. Define the Mongoose models and provide them to the NestJS dependency injection container.
+4. Create a custom provider that connects to MongoDB using the Mongoose APIs.
+5. Finally, remove the `@nestjs/mongoose` dependency.
+
+First, let's have a look at `Post`. In `post.model.ts`, fill in the following content:
 
 ```typescript
 import { Document, Schema, SchemaTypes } from 'mongoose';
@@ -45,9 +51,9 @@ export const PostSchema = new Schema(
 );
 ```
 
-The `PostSchema` is defined by type-safe way, all supports can be found in `SchemeTypes` while navigating it.  The `createdBy` and `updatedBy` is a reference of `User` document. The `{ timestamps: true }` will append `createdAt` and `updatedAt` to  the document  and fill these two fields the current timestamp automatically  when saving and updating the documents.
+The `PostSchema` is defined in a type-safe way; everything supported can be found by navigating `SchemeTypes`. The `createdBy` and `updatedBy` fields are references to the `User` document. The `{ timestamps: true }` option appends `createdAt` and `updatedAt` to the document and fills these two fields with the current timestamp automatically when saving and updating documents.
 
-Create a `database.providers.ts` file to declare the `Post` model. We also create a provider for Mongo connection.
+Create a `database.providers.ts` file to declare the `Post` model. We also create a provider for the MongoDB connection.
 
 ```typescript
 import { PostSchema, Post } from './post.model';
@@ -76,9 +82,10 @@ export const databaseProviders = [
 
 ```
 
-> More info about creating custom providers, check the [custom providers](https://docs.nestjs.com/fundamentals/custom-providers) chapter of the official docs.
+!!! tip "Custom providers"
+For more information on creating custom providers, see the [custom providers](https://docs.nestjs.com/fundamentals/custom-providers) chapter of the official docs.
 
-For the convenience of using the injection token, create a `database.constant.ts` file to define series of constants for further uses.
+For convenience when using the injection tokens, create a `database.constant.ts` file that defines the constants used in the following steps.
 
 ```type
 export const DATABASE_CONNECTION = 'DATABASE_CONNECTION';
@@ -87,7 +94,7 @@ export const USER_MODEL = 'USER_MODEL';
 export const COMMENT_MODEL = 'COMMENT_MODEL';
 ```
 
-Create  a `database.module.ts` file, and define a  `Module` to collect the Mongoose related resources.
+Create a `database.module.ts` file, and define a `Module` that collects the Mongoose-related resources.
 
 ```typescript
 @Module({
@@ -97,7 +104,7 @@ Create  a `database.module.ts` file, and define a  `Module` to collect the Mongo
 export class DatabaseModule {}
 ```
 
-To better organize the codes, move all model  related codes into the `database` folder.
+To better organize the code, move all model-related files into the `database` folder.
 
 Import `DatabaseModule` in the `AppModule`.
 
@@ -110,7 +117,7 @@ Import `DatabaseModule` in the `AppModule`.
 export class AppModule {}
 ```
 
-Now in the `post.service.ts`, change the injecting `Model<Post>` to the following.
+Now, in `post.service.ts`, change the injection of `Model<Post>` to the following.
 
 ```typesc
  constructor(
@@ -119,13 +126,13 @@ Now in the `post.service.ts`, change the injecting `Model<Post>` to the followin
     ){...}
 ```
 
-In the test, change the injection token from class name to the constant value we defined, eg. 
+In the tests, change the injection token from the class name to the constant value we defined, e.g.
 
 ```typescript
 module.get<Model<Post>>(POST_MODEL)
 ```
 
-Similarly, update the `user.model.ts` and related codes.
+Similarly, update `user.model.ts` and the related code.
 
 ```typescript
 //database/user.model.ts
@@ -186,7 +193,7 @@ export class UserService {
 }
 ```
 
-Create  another model `Comment`, as sub document of `Post`. A comment holds a reference of Post doc.
+Create another model, `Comment`, as a sub-document of `Post`. A comment holds a reference to its post.
 
 ```typescript
 export interface Comment extends Document {
@@ -221,7 +228,7 @@ export const databaseProviders = [
  ]
 ```
 
-Update the `PostService` ,  add two methods.
+Update `PostService` to add two methods.
 
 ```typescript
 //post/post.service.ts
@@ -253,7 +260,7 @@ export class PostService {
 }    
 ```
 
-The `CreateCommentDto` is a POJO to collect the data from request body.
+`CreateCommentDto` is a simple POJO that collects the data from the request body.
 
 ```typescript
 //post/create-comment.dto.ts
@@ -262,7 +269,7 @@ export class CreateCommentDto {
 }
 ```
 
-Open `PostController`,  add two methods.
+Open `PostController` and add two methods.
 
 ```typescript
 export class PostController {
@@ -284,15 +291,15 @@ export class PostController {
 }
 ```
 
-In the last post, we created authentication, to protect the saving and updating operations, you can set `JwtGuard` on the methods of the controllers.
+In the last post we created the authentication; to protect the save and update operations, you can put a `JwtGuard` on the methods of the controllers.
 
-But if we want to control the access in details, we need to consider `Authorization`, most of time, it is simple to implement it by introducing RBAC. 
+If you want finer-grained access control, you need to consider `Authorization`. Most of the time, the simplest way is to introduce RBAC.
 
-## Role based access control
+## Role-based access control
 
-Assume there are two roles defined in this application, `USER` and `ADMIN`. In fact, we have already defined an enum class to archive this purpose.
+Assume there are two roles defined in this application, `USER` and `ADMIN`. In fact, we have already defined an enum class that serves this purpose.
 
-Nestjs provide a simple way to set metadata by decorator on methods. 
+NestJS provides a simple way to set metadata on methods via decorators.
 
 ```typescript
 import { SetMetadata } from '@nestjs/common';
@@ -302,7 +309,7 @@ import { HAS_ROLES_KEY } from './auth.constants';
 export const HasRoles = (...args: RoleType[]) => SetMetadata(HAS_ROLES_KEY, args);
 ```
 
-Create specific `Guard` to read the metadata and compare the user object in request and decide if allow  user to access the controlled resources.
+Create a specific `Guard` that reads the metadata, compares it with the user object in the request, and decides whether to allow the user to access the controlled resources.
 
 ```typescript
 @Injectable()
@@ -325,7 +332,7 @@ export class RolesGuard implements CanActivate {
 }
 ```
 
-For example, we require a  `USER`  role to create  a `Post` document.
+For example, creating a `Post` document requires the `USER` role.
 
 ```typescript
 export class PostController {
@@ -341,13 +348,13 @@ export class PostController {
 }    
 ```
 
-You can add other rules on the resource access, such as a `USER` role is required to update a ` Post`, and  `ADMIN`  is to delete a `Post`.
+You can add further rules to resource access, for example the `USER` role is required to update a ` Post`, and `ADMIN` to delete a `Post`.
 
 ## Adding auditing info
 
-We have added roles to control access the resources, now we can save the current user who is creating the post or update the post.
+With roles in place to control access to the resources, we can now record the current user who creates or updates a post.
 
-There is a barrier when we wan to read the authenticated user from request and set it to fields `createdBy` and `updatedBy` in `PostService`, the `PostService` is singleton scoped, you can not inject a request in it.  But you can declare the `PostService` is `REQUEST` scoped, thus injecting a request instance is possible.
+There is one obstacle: to read the authenticated user from the request and set the `createdBy` and `updatedBy` fields in `PostService`, you would need to inject a request into it — but `PostService` is singleton-scoped, so that is not possible. Instead, declare `PostService` as `REQUEST`-scoped, and injecting the request instance becomes possible.
 
 ```typescript
 @Injectable({ scope: Scope.REQUEST })
@@ -390,14 +397,14 @@ export class PostService {
 }    
 ```
 
-As a convention in Nestjs, you have to make `PostController` available in the `REQUEST` scoped.
+By NestJS convention, `PostController` must also be made `REQUEST`-scoped.
 
 ```typescript
 @Controller({path:'posts', scope:Scope.REQUEST})
 export class PostController {...}
 ```
 
-In the test codes, you have to `resolve` to replace `get` to get the instance from Nestjs test harness.
+In the test code, you have to use `resolve` instead of `get` to obtain the instance from the NestJS testing harness.
 
 ```typescript
 describe('Post Controller', () => {
@@ -420,14 +427,14 @@ describe('Post Controller', () => {
   ...
 ```
 
-`PostService` also should be  changed to request scoped. 
+`PostService` also needs to be changed to request-scoped.
 
 ```typescript
 @Injectable({ scope: Scope.REQUEST })
 export class PostService {...}
 ```
 
-In the `post.service.spec.ts` , you have to update the mocking progress.
+In `post.service.spec.ts`, the mocking setup has to be updated accordingly.
 
 ```typescript
 describe('PostService', () => {
@@ -491,18 +498,15 @@ describe('PostService', () => {
 //...
 ```
 
-
-
 ## Run the application
 
-Now we have done the clean work, run the application to make sure it works as expected.
+Now that the cleanup is done, run the application to make sure it still works as expected.
 
 ```bash
 > npm run start
 ```
 
-Use `curl` to test the endpoints provided in the application.
-
+Use `curl` to test the endpoints exposed by the application.
 
 ```bash
 
@@ -525,10 +529,10 @@ $ curl http://localhost:3000/posts/5ef0b7fe4d067321141845fc/comments
 
 ## One last thing
 
-After cleaning up the codes, we do not need the  `@nestjs/mongoose` dependency, let's remove it.
+After the cleanup, we no longer need the `@nestjs/mongoose` dependency, so let's remove it.
 
 ```bash
 npm uninstall --save @nestjs/mongoose
 ```
 
-Grab [the source codes from my github](https://github.com/hantsy/nestjs-sample), switch to branch [feat/model](https://github.com/hantsy/nestjs-sample/blob/feat/model).
+Grab [the source code from my GitHub](https://github.com/hantsy/nestjs-sample) and switch to the branch [feat/model](https://github.com/hantsy/nestjs-sample/blob/feat/model).
