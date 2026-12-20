@@ -1,12 +1,17 @@
 # Handling user registration
 
-In the previous posts, the user sample data is initialized in a service which is observing an `OnMoudleInit` event. 
+> **Note — NestJS version:** this guide was written for **NestJS 7** (mid-2020).
+> Code samples, file paths and dependency versions are preserved exactly as they
+> were for that release, so they deliberately differ from the current master
+> branch, which runs NestJS 12 with the application under the server directory.
 
-In this post we will add an endpoint to handle user registration request, including:
+In the previous posts, the sample user data was initialized by a service that listens for the `OnMoudleInit` event.
 
-* Add an endpoint */register* to handling user registration progress
-* Hashing password with bcrypt
-* Sending notifications via SendGrid mail service
+In this post we will add an endpoint that handles user registration requests, including:
+
+- Exposing a _/register_ endpoint for the registration process
+- Hashing passwords with bcrypt
+- Sending notifications via the SendGrid mail service
 
 ## Registering a new user
 
@@ -15,7 +20,8 @@ Generate a register controller.
 ```bash
 nest g controller user/register --flat
 ```
-Fill the following content into the `RegisterController`.
+
+Fill in the following content in `RegisterController`.
 
 ```typescript
 // user/register.controller.ts
@@ -60,9 +66,9 @@ export class RegisterController {
 }
 ```
 
-In the above codes, we will check  user existence by username and email respectively, then save the user data  into the MongoDB  database.
+The code above checks whether the username and the email are already taken, then saves the new user to MongoDB.
 
-In the `UserService`, add the missing methods.
+Add the missing methods to `UserService`.
 
 ```typescript
 @Injectable()
@@ -89,12 +95,13 @@ export class UserService {
 }
 ```
 
-Create a DTO class to represent the user registration request data. Generate the DTO skeleton firstly.
+Create a DTO class that represents the user registration request. First, generate the DTO skeleton.
 
 ```bash
 nest g class user/register.dto --flat
 ```
-And fill the following content.
+
+Then fill in the following content.
 
 ```typescript
 import { IsEmail, IsNotEmpty, MaxLength, MinLength } from "class-validator";
@@ -122,16 +129,17 @@ export class RegisterDto {
     readonly lastName?: string;
 }
 ```
-In the above codes, the `@IsNotEmpty()`,`@IsEmail`, `@MinLength()`, `@MaxLength()`, `@Matches()` are from `class-validator`. If you have some experience of Java EE/Jakarta EE Bean Validation or Hibernate Validators, these annotations are easy to understand.
 
-* `@IsNotEmpty()` to check  if the given value is empty
-* `@IsEmail` to validate if the input string is an valid email format
-* `@MinLength()` and `@MaxLength()`are to limit the length range of the input value
-*  `@Matches()` is flexible for custom RegExp matches.
+In the code above, `@IsNotEmpty()`, `@IsEmail`, `@MinLength()`, `@MaxLength()`, and `@Matches()` come from `class-validator`. If you have experience with Java EE/Jakarta EE Bean Validation or Hibernate Validator, these annotations are easy to understand.
 
-> More info about the usage of class-validator, check the details of project [typestack/class-validator](https://github.com/typestack/class-validator).
+- `@IsNotEmpty()` checks whether the given value is empty
+- `@IsEmail` validates that the input string is in a valid email format
+- `@MinLength()` and `@MaxLength()` limit the length range of the input value
+- `@Matches()` is flexible enough for custom regular-expression matches
 
-In the previous posts, we have applied a global `ValidationPipe` in `bootstrap` function in the `main.ts` entry file. When registering with invalid data,it will return a 404 error.
+> For more on using class-validator, see the [typestack/class-validator](https://github.com/typestack/class-validator) project for details.
+
+In the previous posts, we applied a global `ValidationPipe` to the `bootstrap` function in the `main.ts` entry file. When registering with invalid data, it will return a 400 error.
 
 ```bash
  $ curl http://localhost:3000/register -d "{}" {"statusCode":400,"message":["username should not be empty","email must be an em ail","email should not be empty"," The password can't accept more than 20 charac ters "," The min length of password is 8 ","password should not be empty","first Name should not be empty","lastName should not be empty"],"error":"Bad Request"}
@@ -237,23 +245,23 @@ describe('Register Controller', () => {
 });
 ```
 
-In the above testing codes, we go through all conditions and make sure all code blocks in the `RegisterController` are hit.
+In the test code above, we cover all the conditions and make sure every branch in `RegisterController` is hit.
 
-Correspondingly add tests for the newly added methods in `UserService` .  Here I skip the testing codes here, please check the [source code](https://github.com/hantsy/nestjs-sample/tree/feat/user) yourself.
+Likewise, add tests for the newly added methods in `UserService`; I skip the testing code here — please check the [source code](https://github.com/hantsy/nestjs-sample/tree/feat/user) yourself.
 
-## Hashing password 
+## Hashing passwords
 
-In the former posts, we used plain text to store the password field in user document. In a real world application, we should choose a hash algorithm to encode the plain password for security consideration.
+In the earlier posts, the password field in the user document was stored as plain text. In a real-world application, we should choose a hash algorithm to encode the password for security.
 
-Bcrypt is very popular for hashing password. 
+Bcrypt is very popular for password hashing.
 
-Install `bcypt` firstly.
+Install `bcypt` first.
 
 ```bash
 npm install --save bcrypt
 ```
 
-When saving a new user, hashing the password then save it. Add a pre save hook in the `User` model.
+When saving a new user, hash the password before persisting it. Add a pre-save hook to the `User` model.
 
 ```typescript
 async function preSaveHook(next) {
@@ -271,9 +279,9 @@ async function preSaveHook(next) {
 UserSchema.pre<User>('save', preSaveHook);
 ```
 
-The `preSave` hook will be invoked before the new user data is being persisted into the MongoDB.
+The `preSave` hook is invoked before the new user data is persisted into MongoDB.
 
-When a user is trying to login via username and password pair, it should check if password is matched to the one in the database.
+When a user tries to log in with a username and password pair, the password must be checked against the one in the database.
 
 Add a method to the `User` model.
 
@@ -285,7 +293,7 @@ function comparePasswordMethod(password: string): Observable<boolean> {
 UserSchema.methods.comparePassword = comparePasswordMethod;
 ```
 
-Change the `validateUser` method of the `AuthService`, check the password if matched there.
+Change the `validateUser` method of `AuthService` to check the password match there.
 
 ```typescript
 flatMap((user) => {
@@ -299,7 +307,7 @@ flatMap((user) => {
     }))
 ```
 
-It is a little difficult to test the hooks of  the `User` model, to simplify the testing work,  here I  extract the  hooks to standalone functions, and mock the calling context in the tests.
+Testing the hooks of the `User` model is a little tricky; to simplify the testing work, I extracted the hooks into standalone functions and mocked the calling context in the tests.
 
 ```typescript
 // see: https://stackoverflow.com/questions/58701700/how-do-i-test-if-statement-inside-my-mongoose-pre-save-hook
@@ -331,9 +339,9 @@ describe('preSaveHook', () => {
 });
 ```
 
-Explore other tests for `comparePasswordMethod` etc in the [user.mdoel.sepc.ts](https://github.com/hantsy/nestjs-sample/blob/master/src/database/user.mdoel.spec.ts).
+Explore other tests for `comparePasswordMethod` and friends in the [user.mdoel.spec.ts](https://github.com/hantsy/nestjs-sample/blob/feat/user/src/database/user.mdoel.spec.ts).
 
-Now run the application, have a look at the log in the console about the user initialization, as you see the password stored in the MongoDB is hashed.
+Now run the application and watch the user initialization in the console log: as you can see, the password stored in MongoDB is hashed.
 
 ```typescript
 (UserModule) is initialized...
@@ -361,21 +369,21 @@ Now run the application, have a look at the log in the console about the user in
 ]
 ```
 
-## Registration Welcome Notification
+## Registration welcome notification
 
-Generally, in a real world application, a welcome email should be sent to the new registered user when the registration is completed successfully.
+Generally, in a real-world application, a welcome email should be sent to the newly registered user once the registration completes successfully.
 
-There are several modules can be used to send emails in NodeJS applications, for example, `nodemailer` etc.  There are also some cloud service for emails, such as [SendGrid](https://sendgrid.com/). There is an existing Nestjs module to integrate SendGrid to Nestjs, check [ntegral/nestjs-sendgrid](https://github.com/ntegral/nestjs-sendgrid) project.
+Several modules can be used to send emails from Node.js applications, for example `nodemailer`. There are also cloud services for email, such as [SendGrid](https://sendgrid.com/), and an existing NestJS module integrates SendGrid with NestJS — see the [ntegral/nestjs-sendgrid](https://github.com/ntegral/nestjs-sendgrid) project.
 
-In this sample, we will not use the existing one, and create a new home-use module for this application.
+In this sample, we will not use the existing one; instead, we create a small home-grown module for this application.
 
-Install sendgrid npm package firstly.
+Install the SendGrid npm package first.
 
 ```bash
 npm i @sendgrid/mail
 ```
 
-Generate a sendgrid module and a sendgrid service. 
+Generate a SendGrid module and a SendGrid service.
 
 ```bash
 nest g mo sendgrid
@@ -398,7 +406,7 @@ export class SendgridService {
 }
 ```
 
-Create a provider to expose the `MailService` from `@sendgrid/mail` package.
+Create a provider that exposes the `MailService` from the `@sendgrid/mail` package.
 
 ```typescript
 export const sendgridProviders = [
@@ -418,7 +426,7 @@ export const sendgridProviders = [
 
 ```
 
-Accordingly, add a config for sendgrid.
+Accordingly, add a config for SendGrid.
 
 ```typescript
 //config/sendgrid.config.ts
@@ -427,9 +435,9 @@ export default registerAs('sendgrid', () => ({
 }));
 ```
 
-> Signup SendGrid and generate an API Key for your applications to send emails.
+> Sign up for SendGrid and generate an API key for your application to send emails.
 
-Declares  sendgrid related config, provider and service in `SendgridModule`.
+Declare the SendGrid-related config, provider, and service in `SendgridModule`.
 
 ```typescript
 @Module({
@@ -440,7 +448,7 @@ Declares  sendgrid related config, provider and service in `SendgridModule`.
 export class SendgridModule { }
 ```
 
-Change the register function in the `UserService`.
+Change the register method in `UserService`.
 
 ```typescript
 
@@ -462,12 +470,12 @@ Change the register function in the `UserService`.
       flatMap(data => from(created)),
     );
 ```
->The templateId is the id of the templates managed by SendGrid. SendGrid has great web UI for you to compose and manage email templates.
 
-Ideally, a user registration progress should be split into two steps.  
+> The templateId is the id of the template managed by SendGrid, which has a great web UI for composing and managing email templates.
 
-* Validate the user input data from the registration form, and persist it into the MongoDB, then send a verification number to verify the registered phone number, email, etc.  In this stage, the user account will be suspended to verify.
-* The registered user receive the verification number or links in emails, provide it in the verification page or click the link in the email directly, and get verified. In this stage, the user account will be activated.
+Ideally, a user registration process should be split into two steps.
 
-Grab [the source codes from my github](https://github.com/hantsy/nestjs-sample), switch to branch [feat/user](https://github.com/hantsy/nestjs-sample/blob/feat/user).
+- Validate the data from the registration form and persist it into MongoDB, then send a verification code to confirm the registered phone number, email address, etc. At this stage, the user account remains suspended until verified.
+- The registered user receives the verification code or a link in the email, enters it on the verification page or clicks the link directly, and gets verified. At this stage, the user account is activated.
 
+Grab [the source code from my GitHub](https://github.com/hantsy/nestjs-sample) and switch to the branch [feat/user](https://github.com/hantsy/nestjs-sample/blob/feat/user).
