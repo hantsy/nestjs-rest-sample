@@ -780,13 +780,7 @@ export default defineConfig({
 
 With `globals: true`, `describe`, `it`, `expect`, and `beforeEach` work just like Jest. The main changes are:
 
-| Jest | Vitest |
-| --- | --- |
-| `jest.fn()` | `vi.fn()` |
-| `jest.spyOn(...)` | `vi.spyOn(...)` |
-| `jest --runInBand` | `fileParallelism: false` |
-| `ts-jest` transform | Native ESM/TS handling |
-| Istanbul coverage | `@vitest/coverage-v8` |
+![Jest to Vitest migration comparison](./images/jest-to-vitest.png)
 
 For example, in `src/post/post.service.spec.ts`, we mock `PrismaService` with `vi.fn()` and test the async methods with `async`/`await`:
 
