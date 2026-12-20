@@ -802,7 +802,9 @@ And the `package.json` scripts become:
 }
 ```
 
-## New Repository Structure
+## Running the Project Locally
+
+### 1. New Repository Structure
 
 To support both backends alongside a frontend application without mixing dependencies, the repository is now organized into **three independent npm projects** (no workspaces, no root `node_modules`):
 
@@ -816,27 +818,99 @@ nestjs-rest-sample/
 └── docs/                # This MkDocs guide
 ```
 
-### Key Highlights
-
 - **`server/`**: Houses the original MongoDB/Mongoose backend covered in the earlier chapters, modernized to NestJS 12, Zod, Vitest, and oxlint.
-- **`server-prisma/`**: Provides the exact same 13-endpoint REST API surface on Prisma 7 and PostgreSQL. Run `npx prisma generate` and `npx prisma migrate deploy` before starting it with `npm run start:dev`.
-- **`client/`**: A standalone **Angular 22** SPA built with zoneless change detection, signals, `inject()`, modern control flow, Tailwind CSS 4, and Vitest (jsdom) unit tests. It covers the full API surface of either backend — authentication, registration, profile, posts, and comments. In development, `proxy.conf.js` forwards `/auth`, `/posts`, `/users`, `/register`, and `/profile` API calls to `http://localhost:3000`, so you can switch between `server/` and `server-prisma/` without changing any client code.
+- **`server-prisma/`**: Provides the exact same 13-endpoint REST API surface on Prisma 7 and PostgreSQL.
+- **`client/`**: A standalone **Angular 22** SPA built with zoneless change detection, signals, `inject()`, modern control flow, Tailwind CSS 4, and Vitest (jsdom) unit tests. It covers the full API surface of either backend — authentication, registration, profile, posts, and comments.
 
-To run the client against `server-prisma/`:
+!!! info "Node.js prerequisite"
+    Use **Node.js 24 (≥ 24.15) or 26**. The Angular CLI in `client/` rejects
+    Node 25, while Node 24.15+ or 26 satisfies all three projects.
+
+### 2. Run the Backend (`server-prisma`) and Frontend (`client`)
+
+Run each project in its own terminal. Since there are no npm workspaces, run `npm install` inside each project directory.
+
+#### Backend: `server-prisma`
+
+From the repository root, start PostgreSQL (host port `5433`), install dependencies, configure `.env`, generate the Prisma client, apply migrations, and start the API:
 
 ```bash
-# Terminal 1: start PostgreSQL and the Prisma API
 docker compose up -d postgres
 cd server-prisma
 npm install
+cp .env.example .env
 npx prisma generate
 npx prisma migrate deploy
 npm run start:dev
+```
 
-# Terminal 2: start the Angular app
+The API listens on <http://localhost:3000>.
+
+- To populate sample users and posts, either run `npm run prisma:seed` once, or set `SEED_DATABASE=true` in `server-prisma/.env` before starting (note that `SEED_DATABASE=true` wipes and reseeds tables on every boot).
+- Run unit tests with `npm run test`, coverage with `npm run test:cov`, typechecking with `npm run typecheck`, linting with `npm run lint`, and end-to-end tests (with PostgreSQL running and migrated) with `npm run test:e2e`.
+
+#### Frontend: `client`
+
+Open a second terminal from the repository root:
+
+```bash
 cd client
 npm install
 npm start
 ```
 
-Open <http://localhost:4200> for the Angular app and <http://localhost:3000/api> for Swagger UI.
+The Angular dev server starts on <http://localhost:4200>. In development, `client/proxy.conf.js` forwards API requests for `/auth`, `/posts`, `/users`, `/register`, and `/profile` to `http://localhost:3000`, so no CORS setup is needed — and you can switch between `server/` and `server-prisma/` (one at a time, both on port `3000`) without changing any client code.
+
+!!! tip "Shared SPA and API paths"
+    Because paths like `/posts` and `/users/:id` serve both the API and the
+    Angular router, `proxy.conf.js` dispatches on the `Accept` header: XHR/fetch
+    JSON requests are proxied to port `3000`, while full-page browser loads
+    (`Accept: text/html`) fall through to the Angular shell.
+
+### 3. Navigate the Frontend and Backend
+
+If you seeded demo data (via `npm run prisma:seed` or `SEED_DATABASE=true`), two accounts are available:
+
+| Username | Password | Role | What you can do |
+| --- | --- | --- | --- |
+| `hantsy` | `password` | `USER` | Browse posts, create/edit your own posts, add comments |
+| `admin` | `password` | `ADMIN` | Create/edit any post, delete posts (commenting is `USER`-only) |
+
+#### Angular Frontend (<http://localhost:4200>)
+
+| Route | Auth | Description |
+| --- | --- | --- |
+| `/` | Public | Post list with keyword search |
+| `/posts/:id` | Public | Post detail and comments (`USER` can post comments) |
+| `/posts/new` | `USER` or `ADMIN` | Create a new post |
+| `/posts/:id/edit` | Author or `ADMIN` | Edit an existing post |
+| `/users/:id` | Public | User profile and authored posts |
+| `/register` | Public | Register a new `USER` account |
+| `/login` | Public | Sign in and obtain JWT access + refresh tokens |
+| `/profile` | Authenticated | View current authenticated user principal |
+
+#### NestJS Backend & Swagger UI (<http://localhost:3000/api>)
+
+Open <http://localhost:3000/api> to browse and test every endpoint interactively with Swagger UI (click **Authorize** and paste your `access_token` from `POST /auth/login` to call protected routes).
+
+Key endpoints (identical for both `server/` and `server-prisma/`):
+
+- `POST /register` — create a user (`201` + `Location`, `409` on duplicate username/email)
+- `POST /auth/login` — return `{ access_token, refresh_token }`
+- `POST /auth/refresh` — exchange a refresh token for a new token pair
+- `GET /profile` — current JWT user principal
+- `GET /users/:id?withPosts=true` — user details and optional authored posts
+- `GET /posts?q=&skip=&limit=` and `GET /posts/:id` — list/search posts and view a post with comments
+- `POST /posts`, `PUT /posts/:id`, `DELETE /posts/:id` — create, update (author or `ADMIN`), and delete (`ADMIN`) posts
+- `GET /posts/:id/comments` and `POST /posts/:id/comments` (`USER` only) — list and create comments
+
+You can also test the API directly with `curl`:
+
+```bash
+# Public post list (via Angular proxy on 4200 or directly on 3000)
+curl http://localhost:3000/posts
+
+# Through the dev proxy: JSON goes to API, text/html loads Angular
+curl http://localhost:4200/posts
+curl -H 'Accept: text/html' http://localhost:4200/posts/1
+```
