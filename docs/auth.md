@@ -1,9 +1,10 @@
 # Protect your APIs with JWT Token
 
-> **Note — NestJS version:** this guide was written for **NestJS 7** (mid-2020).
-> Code samples, file paths and dependency versions are preserved exactly as they
-> were for that release, so they deliberately differ from the current master
-> branch, which runs NestJS 12 with the application under the server directory.
+!!! note "NestJS version"
+This guide was written for **NestJS 7** (mid-2020). Code samples, file paths
+and dependency versions are preserved exactly as they were for that release,
+so they deliberately differ from the current master branch, which runs
+NestJS 12 with the application under the server directory.
 
 In the last post, we connected to a MongoDB server and used a real database to replace the dummy data storage. In this post, we will explore how to protect your APIs when they are exposed to a client application.
 
@@ -202,7 +203,8 @@ In the constructor, `super` provides the essential options for the strategy in u
 
 The validate method checks the supplied credentials against the given information — here, the _username_ and _password_ provided in the request.
 
-> For more details about the configuration options and validation of the local strategy, see the [passport-local](http://www.passportjs.org/packages/passport-local/) project.
+!!! tip "Passport-local details"
+For more details about the configuration options and validation of the local strategy, see the [passport-local](http://www.passportjs.org/packages/passport-local/) project.
 
 In `AuthService`, add a `validateUser` method.
 
@@ -228,7 +230,8 @@ export class AuthService {
 }
 ```
 
-> In a real application, we could use a crypto utility to hash and compare the input password. We will discuss that in a later post.
+!!! info "About password storage"
+In a real application, we could use a crypto utility to hash and compare the input password. We will discuss that in a later post.
 
 It invokes `findByUsername` on the `UserService` provided by `UserModule`. Import `UserModule` in the declaration of `AuthModule`.
 
@@ -330,7 +333,8 @@ The `secretOrKey` is used to sign and verify the JWT token.
 
 In the `validate` method, the payload holds the content of the **decoded** JWT claims. You can add custom validation based on the claims.
 
-> For more on the configuration options and the verify method, see the [passport-jwt](http://www.passportjs.org/packages/passport-jwt/) project.
+!!! tip "Passport-jwt details"
+For more on the configuration options and the verify method, see the [passport-jwt](http://www.passportjs.org/packages/passport-jwt/) project.
 
 In the declaration of `AuthModule`, import `JwtModule`; it offers a register method for adding the initial options used to sign the JWT token.
 
@@ -418,7 +422,8 @@ export class UserDataInitializerService
 }
 ```
 
-> For more information about the lifecycle hooks, see the [Lifecycle events](https://docs.nestjs.com/fundamentals/lifecycle-events) chapter of the official docs.
+!!! tip "Lifecycle events"
+For more information about the lifecycle hooks, see the [Lifecycle events](https://docs.nestjs.com/fundamentals/lifecycle-events) chapter of the official docs.
 
 ## Run the application
 

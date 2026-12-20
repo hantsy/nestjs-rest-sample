@@ -1,9 +1,10 @@
 # Testing NestJS applications
 
-> **Note — NestJS version:** this guide was written for **NestJS 7** (mid-2020).
-> Code samples, file paths and dependency versions are preserved exactly as they
-> were for that release, so they deliberately differ from the current master
-> branch, which runs NestJS 12 with the application under the server directory.
+!!! note "NestJS version"
+This guide was written for **NestJS 7** (mid-2020). Code samples, file paths
+and dependency versions are preserved exactly as they were for that release,
+so they deliberately differ from the current master branch, which runs
+NestJS 12 with the application under the server directory.
 
 In the previous posts, I wrote a lot of test code to verify that the application works as expected.
 

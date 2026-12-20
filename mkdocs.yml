@@ -3,6 +3,12 @@ site_description: Step-by-step guide of creating RESTful APIs using NestJS and T
 repo_url: https://github.com/hantsy/nestjs-rest-sample
 theme:
   name: material
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.superfences
 nav:
   - Home: index.md
   - Getting Started: first.md
@@ -11,4 +17,4 @@ nav:
   - Dealing with model relations: model.md
   - Externalizing the configuration: config.md
   - Handling user registration: user.md
-  - Testing Nestjs applications: testing.md
+  - Testing NestJS applications: testing.md

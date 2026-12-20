@@ -13,3 +13,7 @@ package-lock.json
 
 # Documentation site build output.
 /site
+
+# The guide preserves legacy code samples byte-for-byte (NestJS 7 era).
+# Prettier trims trailing whitespace inside fences, which would alter them.
+docs/

@@ -1,2 +1,14 @@
-prettier $(git diff --cached --name-only --diff-filter=ACMR | sed 's| |\\ |g') --write --ignore-unknown
+# Format staged files, except the guide under docs/.
+#
+# docs/ preserves NestJS 7-era code samples byte-for-byte. Prettier rewrites them
+# (embedded-language formatting, and trailing-whitespace trimming inside fences),
+# which would silently change the very samples the guide documents.
+#
+# .prettierignore does NOT help here: Prettier only applies ignore files when
+# expanding globs/directories, not to paths passed explicitly on the command line
+# -- which is what this hook does. So filter the paths instead.
+files=$(git diff --cached --name-only --diff-filter=ACMR | grep -v '^docs/' | sed 's| |\\ |g')
+if [ -n "$files" ]; then
+  prettier $files --write --ignore-unknown
+fi
 git update-index --again

@@ -1,9 +1,10 @@
 # Building RESTful APIs with NestJS
 
-> **Note — NestJS version:** this guide was written for **NestJS 7** (mid-2020).
-> Code samples, file paths and dependency versions are preserved exactly as they
-> were for that release, so they deliberately differ from the current master
-> branch, which runs NestJS 12 with the application under the server directory.
+!!! note "NestJS version"
+This guide was written for **NestJS 7** (mid-2020). Code samples, file paths
+and dependency versions are preserved exactly as they were for that release,
+so they deliberately differ from the current master branch, which runs
+NestJS 12 with the application under the server directory.
 
 In this post, I will demonstrate how to kick-start a simple set of RESTful APIs with NestJS, from a newbie's point of view.
 
@@ -261,7 +262,8 @@ describe('PostService', () => {
 
 As in Angular, the `beforeEach` hook prepares a `TestingModule` that assembles the resources required by the test.
 
-> Just as JUnit 5 provides annotations like @BeforeEach, Jest offers similar hooks for preparing a test and cleaning up afterwards, such as `beforeAll, afterAll, beforeEache, afterEach` .
+!!! tip "Jest lifecycle hooks"
+Just as JUnit 5 provides annotations like @BeforeEach, Jest offers similar hooks for preparing a test and cleaning up afterwards, such as `beforeAll, afterAll, beforeEache, afterEach` .
 
 The newly added `it('getAllPosts should return 3 posts', done => {}` uses a `done` handler to signal that an asynchronous task has finished. This is very helpful when testing `Promise` or `Observerable` invocations.
 
@@ -284,7 +286,8 @@ Ran all test suites.
 
 Awesome, it works.
 
-> If you want the tests to rerun automatically whenever the test code changes, use `npm run test:watch` instead.
+!!! tip "Watch mode"
+If you want the tests to rerun automatically whenever the test code changes, use `npm run test:watch` instead.
 
 Let's modify `findAll` slightly so that it accepts a keyword to filter the posts.
 
@@ -417,7 +420,8 @@ save(data: Post): Observable<Post> {
 }
 ```
 
-> Here we return the whole new array as the result. In a real-world application, it is usually better to return the newly persisted object or the id of the new post.
+!!! info "Return value"
+Here we return the whole new array as the result. In a real-world application, it is usually better to return the newly persisted object or the id of the new post.
 
 Create a test for saving a new post that verifies the array grows by one and that `createdAt` is set on the new post.
 
@@ -597,7 +601,8 @@ In the code above:
 - `@Param` binds path parameters (such as `:id`) to method arguments; note the `ParseIntPipe` applied as the second argument. Pipe is an Angular concept — here it is closer to Spring's converters and validators.
 - `@Body` parses the request body into a `Post` object.
 
-> In TypeScript, the `@Controller` syntax is called a `Decorator`. For those familiar with Spring WebMVC, the word **annotation** may be easier to understand.
+!!! info "Decorators vs annotations"
+In TypeScript, the `@Controller` syntax is called a `Decorator`. For those familiar with Spring WebMVC, the word **annotation** may be easier to understand.
 
 Now let's add tests for `PostController`.
 

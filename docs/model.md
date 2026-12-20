@@ -1,9 +1,10 @@
 # Dealing with model relations
 
-> **Note — NestJS version:** this guide was written for **NestJS 7** (mid-2020).
-> Code samples, file paths and dependency versions are preserved exactly as they
-> were for that release, so they deliberately differ from the current master
-> branch, which runs NestJS 12 with the application under the server directory.
+!!! note "NestJS version"
+This guide was written for **NestJS 7** (mid-2020). Code samples, file paths
+and dependency versions are preserved exactly as they were for that release,
+so they deliberately differ from the current master branch, which runs
+NestJS 12 with the application under the server directory.
 
 In the last post we added authentication to the application. You may be wondering: can I add some fields to the `Post` document that remember the user who created it, and the one who last updated it?
 
@@ -81,7 +82,8 @@ export const databaseProviders = [
 
 ```
 
-> For more information on creating custom providers, see the [custom providers](https://docs.nestjs.com/fundamentals/custom-providers) chapter of the official docs.
+!!! tip "Custom providers"
+For more information on creating custom providers, see the [custom providers](https://docs.nestjs.com/fundamentals/custom-providers) chapter of the official docs.
 
 For convenience when using the injection tokens, create a `database.constant.ts` file that defines the constants used in the following steps.
 
