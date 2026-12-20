@@ -1,4 +1,4 @@
-# Switch to Prisma and Postgres
+# Migrating NestJS REST APIs from MongoDB to Prisma and PostgreSQL
 
 !!! note "Version note"
     Unlike the earlier chapters written for NestJS 7, this chapter walks through
@@ -17,7 +17,7 @@ While MongoDB works well for document-oriented workloads, many real-world applic
 - Migrating tests from **Jest** to **Vitest**
 - Reviewing the new repository layout (`server/`, `server-prisma/`, and the Angular `client/`)
 
-## Introduction to Prisma
+## Why Prisma?
 
 [Prisma](https://www.prisma.io/) is a modern, type-safe ORM for Node.js and TypeScript. Instead of defining runtime classes or Mongoose schemas by hand and hoping your TypeScript interfaces stay in sync, Prisma uses a single declarative schema file (`prisma/schema.prisma`) as the source of truth:
 
@@ -32,7 +32,7 @@ In **Prisma 7**, there are two important changes to keep in mind:
 1. Database connection configuration and the seed command live in `prisma.config.ts` rather than inside `schema.prisma` or `package.json#prisma`.
 2. `PrismaClient` uses a driver adapter (`@prisma/adapter-pg` with `pg` for PostgreSQL) instead of bundling a connection engine directly.
 
-## Prerequisites and Setup
+## Setting Up Prisma and Postgres
 
 Start PostgreSQL using the root `docker-compose.yml` (mapped to host port `5433` to avoid colliding with a local Postgres install):
 
@@ -83,7 +83,7 @@ export default defineConfig({
     `DATABASE_URL` must be set even when running `npx prisma generate` (which
     does not connect to the database).
 
-## Defining the Schema: User, Post, and Comment
+## Modeling the Data
 
 In `prisma/schema.prisma`, define the `prisma-client` generator (outputting to the gitignored `./generated/prisma` directory), the `Role` enum, and the three models: `User`, `Post`, and `Comment`.
 
@@ -171,7 +171,7 @@ npx prisma migrate deploy
     `PrismaClient`, `User`, and `Role` from it. Always run
     `npx prisma generate` before building, typechecking, or running tests.
 
-## Creating PrismaModule and PrismaService
+## Wiring Up PrismaModule
 
 Wrap `PrismaClient` in an injectable NestJS service so it connects on module initialization and disconnects gracefully on shutdown.
 
@@ -223,7 +223,7 @@ Because `PrismaModule` is decorated with `@Global()`, import it once in `AppModu
 
 Also make sure `app.enableShutdownHooks()` is called in `src/main.ts` so `onModuleDestroy()` runs when the process terminates.
 
-## Validating IDs with ParseUuidPipe
+## Validating UUIDs
 
 In the MongoDB version, route IDs are validated by `ParseObjectIdPipe`. For PostgreSQL UUIDs, create `src/shared/pipe/parse-uuid.pipe.ts`:
 
@@ -251,7 +251,7 @@ export class ParseUuidPipe implements PipeTransform<string, string> {
 }
 ```
 
-## Replacing RxJS Observables with async/await
+## From RxJS to async/await
 
 In the earlier Mongoose chapters, service methods wrapped Promises in RxJS `from(...)` and composed error handling with operators like `mergeMap` and `throwIfEmpty`:
 
@@ -309,7 +309,7 @@ Notice we also pass `userId` and `user` explicitly from the controller (via `@Cu
     `Observable`, so `UserService.register()` awaits it using RxJS's
     `lastValueFrom(...)` inside a `try`/`catch` block.
 
-## Implementing Post, Comment, and PostService
+## Building PostService
 
 With `PrismaService` ready, implement `src/post/post.service.ts` covering CRUD operations, authorship checks, pagination/search, and comments:
 
@@ -494,7 +494,7 @@ async createPost(
 }
 ```
 
-## Implementing User and UserService
+## Building UserService
 
 In the Mongoose implementation, passwords were automatically hashed inside a `pre('save')` schema hook and verified using a document instance method (`comparePassword`). **Prisma has no model hooks or document methods**, so we hash and compare passwords explicitly using `bcrypt`:
 
@@ -622,20 +622,20 @@ async validateUser(username: string, pass: string): Promise<UserPrincipal> {
 
 In `src/user/register.controller.ts`, registration checks uniqueness with `existsByUsername` and `existsByEmail` (returning `409 Conflict` with `USERNAME_EXISTS` / `EMAIL_EXISTS`), creates the user, and returns `201 Created` with the `Location: /users/:id` header. `src/user/user.controller.ts` exposes `GET /users/:id?withPosts=true` using `ParseUuidPipe`.
 
-### Seeding Data
+### Seeding Demo Data
 
 `server-prisma/` includes two ways to populate demo data (`admin` and `hantsy`, plus three sample posts):
 
 1. **App boot initializers** (`UserDataInitializerService` and `PostDataInitializerService`): run automatically when `SEED_DATABASE=true`, clearing comments before posts to respect the `RESTRICT` foreign key and hashing passwords up front with `hashSync('password', BCRYPT_SALT_ROUNDS)`.
 2. **Standalone Prisma seed script** (`prisma/seed.ts`): invoked with `npm run prisma:seed` (or `npx prisma db seed` via `prisma.config.ts`).
 
-## Standard Schema and Zod for API DTO & Config Validation
+## Validation with Standard Schema and Zod
 
 Earlier versions of this guide relied on `class-validator` / `class-transformer` decorators on DTO classes for request validation and separate schema libraries (such as `@hapi/joi`) for environment validation.
 
 NestJS 12 adds first-class support for the [Standard Schema](https://standardschema.dev/) specification, and **Zod 4** implements it out of the box. That lets us use a **single validation library (Zod)** for both API request DTOs and environment configuration — with zero decorator boilerplate and inferred TypeScript types.
 
-### 1. API Request DTO Validation with `StandardSchemaValidationPipe`
+### Request DTOs
 
 Register the global pipe in `src/main.ts`:
 
@@ -692,7 +692,7 @@ async register(
 }
 ```
 
-### 2. Environment Config Validation
+### Environment Config
 
 In `src/config/validation.ts`, define the environment schema with Zod:
 
@@ -723,11 +723,11 @@ ConfigModule.forRoot({
 
 Now both invalid request bodies and missing/malformed environment variables fail fast using the exact same Zod API (`z.url()`, `z.email()`, `z.coerce.number()`, `.min()`, `.default()`, etc.).
 
-## Migrating Tests from Jest to Vitest
+## Switching from Jest to Vitest
 
 Both `server/` and `server-prisma/` have migrated from **Jest** to **Vitest** (`vitest` + `@vitest/coverage-v8`), which offers fast native ESM execution and a Jest-compatible assertion API.
 
-### Configuration Files
+### Config Files
 
 Unit tests (`vitest.config.ts`):
 
@@ -776,7 +776,7 @@ export default defineConfig({
 });
 ```
 
-### What Changed in Spec Files
+### What Changed in Specs
 
 With `globals: true`, `describe`, `it`, `expect`, and `beforeEach` work just like Jest. The main changes are:
 
@@ -802,9 +802,9 @@ And the `package.json` scripts become:
 }
 ```
 
-## Running the Project Locally
+## Running Locally
 
-### 1. Repository Structure
+### Project Layout
 
 The repository is split into three independent npm projects (no workspaces):
 
@@ -814,7 +814,14 @@ The repository is split into three independent npm projects (no workspaces):
 
 Use **Node.js 24 (≥ 24.15) or 26** and run `npm install` inside each project directory.
 
-### 2. Run the Backend and Frontend
+### Start the Apps
+
+Clone the repository first:
+
+```bash
+git clone https://github.com/hantsy/nestjs-rest-sample.git
+cd nestjs-rest-sample
+```
 
 Start PostgreSQL and the `server-prisma` API in one terminal:
 
@@ -839,7 +846,7 @@ npm start
 
 The dev proxy forwards API calls from port `4200` to `http://localhost:3000`, so you can switch between `server/` and `server-prisma/` without changing any client code.
 
-### 3. Navigate the App
+### Explore the App
 
 - **Frontend:** open <http://localhost:4200> to browse posts, register, sign in, view your profile, manage posts, and add comments.
 - **Backend (Swagger UI):** open <http://localhost:3000/api> to browse and try out all REST endpoints interactively.

@@ -10,4 +10,4 @@
 - [Externalizing the configuration](./config.md)
 - [Handling user registration](./user.md)
 - [Testing NestJS applications](./testing.md)
-- [Switch to Prisma and Postgres](./prisma.md)
+- [Migrating NestJS REST APIs from MongoDB to Prisma and PostgreSQL](./prisma.md)
