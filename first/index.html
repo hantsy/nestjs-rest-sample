@@ -1,0 +1,1361 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Step-by-step guide of creating RESTful APIs using NestJS and Typescript">
+      
+      
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../mongo/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Getting Started - Building RESTful APIs with NestJS</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#building-restful-apis-with-nestjs" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Building RESTful APIs with NestJS" class="md-header__button md-logo" aria-label="Building RESTful APIs with NestJS" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Building RESTful APIs with NestJS
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Getting Started
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/hantsy/nestjs-rest-sample" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Building RESTful APIs with NestJS" class="md-nav__button md-logo" aria-label="Building RESTful APIs with NestJS" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Building RESTful APIs with NestJS
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/hantsy/nestjs-rest-sample" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-nestjs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is NestJS?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#generating-a-nestjs-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generating a NestJS project
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exploring-the-project-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exploring the project files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#defining-the-apis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Defining the APIs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-postservice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating PostService
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-postcontroller" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating PostController
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-the-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run the application
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mongo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connecting to MongoDB
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Protect your APIs with JWT Token
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dealing with model relations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Externalizing the configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Handling user registration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing NestJS applications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prisma/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migrating NestJS REST APIs from MongoDB to Prisma and PostgreSQL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-nestjs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is NestJS?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#generating-a-nestjs-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generating a NestJS project
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exploring-the-project-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exploring the project files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#defining-the-apis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Defining the APIs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-postservice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating PostService
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-postcontroller" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating PostController
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-the-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run the application
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="building-restful-apis-with-nestjs">Building RESTful APIs with NestJS</h1>
+<div class="admonition note">
+<p class="admonition-title">NestJS version</p>
+<p>This guide uses the older <strong>NestJS 7</strong>.</p>
+</div>
+<p>In this post, I will demonstrate how to kick-start a simple set of RESTful APIs with NestJS, from a newbie's point of view.</p>
+<h2 id="what-is-nestjs">What is NestJS?</h2>
+<p>As described on the <a href="https://nestjs.com">NestJS</a> website, NestJS is <em>a progressive Node.js framework for building efficient, reliable and scalable server-side applications.</em></p>
+<p>NestJS combines established programming practices with cutting-edge techniques from the Node.js community.</p>
+<ul>
+<li>Many NestJS concepts are heavily inspired by popular frameworks, especially <a href="https://www.angular.io">Angular</a>.</li>
+<li>NestJS hides the complexities of web programming in Node.js. It provides a common abstraction over web request handling, and you are free to choose <a href="https://expressjs.com/">Expressjs</a> or <a href="https://www.fastify.io">Fastify</a> as the underlying engine.</li>
+<li>NestJS integrates a wide range of third-party projects, from database access such as Mongoose and TypeORM to message brokers such as Redis and RabbitMQ.</li>
+</ul>
+<p>If you are new to NestJS like me but have some experience of <a href="https://www.angular.io">Angular</a>, <a href="https://github.com/typestack/typedi#usage-with-typescript">TypeDI</a> or <a href="http://www.spring.io">Spring WebMVC</a>, bootstrapping a NestJS project is really a piece of cake.</p>
+<h2 id="generating-a-nestjs-project">Generating a NestJS project</h2>
+<p>Make sure you have installed the latest <a href="https://nodejs.org/en/">Node.js</a>.</p>
+<div class="highlight"><pre><span></span><code>npm<span class="w"> </span>i<span class="w"> </span>-g<span class="w"> </span>@nestjs/cli
+</code></pre></div>
+<p>When the installation finishes, a <code>nest</code> command is available on the <code>Path</code>. The usage of <code>nest</code> is similar to <code>ng</code> (the Angular CLI); type <code>nest --help</code> in the terminal to list the help for all commands.</p>
+<div class="highlight"><pre><span></span><code>❯<span class="w"> </span>nest<span class="w"> </span>--help
+Usage:<span class="w"> </span>nest<span class="w"> </span>&lt;command&gt;<span class="w"> </span><span class="o">[</span>options<span class="o">]</span>
+
+Options:
+<span class="w">  </span>-v,<span class="w"> </span>--version<span class="w">                                   </span>Output<span class="w"> </span>the<span class="w"> </span>current<span class="w"> </span>version.
+<span class="w">  </span>-h,<span class="w"> </span>--help<span class="w">                                      </span>Output<span class="w"> </span>usage<span class="w"> </span>information.
+
+Commands:
+<span class="w">  </span>new<span class="p">|</span>n<span class="w"> </span><span class="o">[</span>options<span class="o">]</span><span class="w"> </span><span class="o">[</span>name<span class="o">]</span><span class="w">                          </span>Generate<span class="w"> </span>Nest<span class="w"> </span>application.
+<span class="w">  </span>build<span class="w"> </span><span class="o">[</span>options<span class="o">]</span><span class="w"> </span><span class="o">[</span>app<span class="o">]</span><span class="w">                           </span>Build<span class="w"> </span>Nest<span class="w"> </span>application.
+<span class="w">  </span>start<span class="w"> </span><span class="o">[</span>options<span class="o">]</span><span class="w"> </span><span class="o">[</span>app<span class="o">]</span><span class="w">                           </span>Run<span class="w"> </span>Nest<span class="w"> </span>application.
+<span class="w">  </span>info<span class="p">|</span>i<span class="w">                                          </span>Display<span class="w"> </span>Nest<span class="w"> </span>project<span class="w"> </span>details.
+<span class="w">  </span>update<span class="p">|</span>u<span class="w"> </span><span class="o">[</span>options<span class="o">]</span><span class="w">                              </span>Update<span class="w"> </span>Nest<span class="w"> </span>dependencies.
+<span class="w">  </span>add<span class="w"> </span><span class="o">[</span>options<span class="o">]</span><span class="w"> </span>&lt;library&gt;<span class="w">                         </span>Adds<span class="w"> </span>support<span class="w"> </span><span class="k">for</span><span class="w"> </span>an<span class="w"> </span>external<span class="w"> </span>library<span class="w"> </span>to<span class="w"> </span>your<span class="w"> </span>project.
+<span class="w">  </span>generate<span class="p">|</span>g<span class="w"> </span><span class="o">[</span>options<span class="o">]</span><span class="w"> </span>&lt;schematic&gt;<span class="w"> </span><span class="o">[</span>name<span class="o">]</span><span class="w"> </span><span class="o">[</span>path<span class="o">]</span><span class="w">  </span>Generate<span class="w"> </span>a<span class="w"> </span>Nest<span class="w"> </span>element.
+<span class="w">    </span>Available<span class="w"> </span>schematics:
+<span class="w">      </span>┌───────────────┬─────────────┐
+<span class="w">      </span>│<span class="w"> </span>name<span class="w">          </span>│<span class="w"> </span><span class="nb">alias</span><span class="w">       </span>│
+<span class="w">      </span>│<span class="w"> </span>application<span class="w">   </span>│<span class="w"> </span>application<span class="w"> </span>│
+<span class="w">      </span>│<span class="w"> </span>class<span class="w">         </span>│<span class="w"> </span>cl<span class="w">          </span>│
+<span class="w">      </span>│<span class="w"> </span>configuration<span class="w"> </span>│<span class="w"> </span>config<span class="w">      </span>│
+<span class="w">      </span>│<span class="w"> </span>controller<span class="w">    </span>│<span class="w"> </span>co<span class="w">          </span>│
+<span class="w">      </span>│<span class="w"> </span>decorator<span class="w">     </span>│<span class="w"> </span>d<span class="w">           </span>│
+<span class="w">      </span>│<span class="w"> </span>filter<span class="w">        </span>│<span class="w"> </span>f<span class="w">           </span>│
+<span class="w">      </span>│<span class="w"> </span>gateway<span class="w">       </span>│<span class="w"> </span>ga<span class="w">          </span>│
+<span class="w">      </span>│<span class="w"> </span>guard<span class="w">         </span>│<span class="w"> </span>gu<span class="w">          </span>│
+<span class="w">      </span>│<span class="w"> </span>interceptor<span class="w">   </span>│<span class="w"> </span><span class="k">in</span><span class="w">          </span>│
+<span class="w">      </span>│<span class="w"> </span>interface<span class="w">     </span>│<span class="w"> </span>interface<span class="w">   </span>│
+<span class="w">      </span>│<span class="w"> </span>middleware<span class="w">    </span>│<span class="w"> </span>mi<span class="w">          </span>│
+<span class="w">      </span>│<span class="w"> </span>module<span class="w">        </span>│<span class="w"> </span>mo<span class="w">          </span>│
+<span class="w">      </span>│<span class="w"> </span>pipe<span class="w">          </span>│<span class="w"> </span>pi<span class="w">          </span>│
+<span class="w">      </span>│<span class="w"> </span>provider<span class="w">      </span>│<span class="w"> </span>pr<span class="w">          </span>│
+<span class="w">      </span>│<span class="w"> </span>resolver<span class="w">      </span>│<span class="w"> </span>r<span class="w">           </span>│
+<span class="w">      </span>│<span class="w"> </span>service<span class="w">       </span>│<span class="w"> </span>s<span class="w">           </span>│
+<span class="w">      </span>│<span class="w"> </span>library<span class="w">       </span>│<span class="w"> </span>lib<span class="w">         </span>│
+<span class="w">      </span>│<span class="w"> </span>sub-app<span class="w">       </span>│<span class="w"> </span>app<span class="w">         </span>│
+<span class="w">      </span>└───────────────┴─────────────┘
+</code></pre></div>
+<p>Now generate a NestJS project via:</p>
+<div class="highlight"><pre><span></span><code>nest<span class="w"> </span>new<span class="w"> </span>nestjs-sample
+</code></pre></div>
+<p>Open it in your favorite IDE, such as <a href="https://www.jetbrains.com/webstorm/">Intellij WebStorm</a> or <a href="https://code.visualstudio.com/">VSCode</a>.</p>
+<h2 id="exploring-the-project-files">Exploring the project files</h2>
+<p>Expand the project root, and you will see a directory tree like the following.</p>
+<div class="highlight"><pre><span></span><code>.
+├──<span class="w"> </span>LICENSE
+├──<span class="w"> </span>nest-cli.json
+├──<span class="w"> </span>package.json
+├──<span class="w"> </span>package-lock.json
+├──<span class="w"> </span>README.md
+├──<span class="w"> </span>src
+│<span class="w">   </span>├──<span class="w"> </span>app.controller.spec.ts
+│<span class="w">   </span>├──<span class="w"> </span>app.controller.ts
+│<span class="w">   </span>├──<span class="w"> </span>app.module.ts
+│<span class="w">   </span>├──<span class="w"> </span>app.service.ts
+│<span class="w">   </span>└──<span class="w"> </span>main.ts
+├──<span class="w"> </span><span class="nb">test</span>
+│<span class="w">   </span>├──<span class="w"> </span>app.e2e-spec.ts
+│<span class="w">   </span>└──<span class="w"> </span>jest-e2e.json
+├──<span class="w"> </span>tsconfig.build.json
+└──<span class="w"> </span>tsconfig.json
+</code></pre></div>
+<p>The default structure of this project is very similar to the one generated by the Angular CLI.</p>
+<ul>
+<li><em>src/main.ts</em> is the entry file of this application.</li>
+<li><em>src/app.*</em> files are the top-level component of a Nest application.</li>
+<li>There is an <em>app.module.ts</em>, which is a NestJS <code>Module</code>, similar to an Angular <code>NgModule</code>, and is used to organize code by functionality.</li>
+<li>The <em>app.service.ts</em> is an <code>@Injectable</code> component, similar to a service in <a href="https://www.angular.io">Angular</a> or a Service in Spring; it handles business logic. A service is annotated with <code>@Injectable</code>.</li>
+<li>The <em>app.controller.ts</em> is the controller of MVC: it handles incoming requests and sends the results back to the client. The annotation <code>@Controller()</code> is similar to Spring MVC's <code>@Controller</code>.</li>
+<li>The <em>app.controller.spec.ts</em> is the test file for <em>app.controller.ts</em>. NestJS uses <a href="https://jestjs.io/">Jest</a> as the testing framework.</li>
+<li>The <em>test</em> folder stores e2e test files.</li>
+</ul>
+<h2 id="defining-the-apis">Defining the APIs</h2>
+<p>I will reuse the concept from my earlier examples — blog posts.</p>
+<ul>
+<li>GET /posts - Get all posts</li>
+<li>GET /posts/id - Get post by id</li>
+<li>POST /posts - Save a post</li>
+<li>PUT /posts/id - Update a certain post specified by id</li>
+<li>DELETE /posts/id - Delete a post</li>
+</ul>
+<p>In the next steps, we will create:</p>
+<ul>
+<li>A new module <code>PostModule</code> to organize all these features.</li>
+<li>A <code>Post</code> interface to represent the <code>Post</code> entity resource.</li>
+<li>A <code>PostService</code> component to serve data to the controller. In this post, we use dummy data as temporary storage; we will replace it with a real MongoDB in a future post.</li>
+<li>A <code>PostController</code> to expose the APIs and handle incoming requests.</li>
+</ul>
+<h2 id="creating-postservice">Creating PostService</h2>
+<p>Following the NestJS coding style, first of all, let's generate a module named <code>post</code>:</p>
+<div class="highlight"><pre><span></span><code>nest<span class="w"> </span>g<span class="w"> </span>mo<span class="w"> </span>post
+</code></pre></div>
+<p>The <code>PosModule</code> is imported into the top-level <code>AppModule</code> automatically. Check the content of the file <em>src/app.module.ts</em>:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">//... other imports</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">PostModule</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./post/post.module'</span><span class="p">;</span>
+
+<span class="kd">@Module</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">imports</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">PostModule</span><span class="p">],</span>
+<span class="w">  </span><span class="nx">controllers</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">AppController</span><span class="p">],</span>
+<span class="w">  </span><span class="nx">providers</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">AppService</span><span class="p">],</span>
+<span class="p">})</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">AppModule</span><span class="w"> </span><span class="p">{}</span>
+</code></pre></div>
+<p>Then generate a <code>Post</code> service and interface, respectively.</p>
+<div class="highlight"><pre><span></span><code>nest<span class="w"> </span>g<span class="w"> </span>s<span class="w"> </span>post
+nest<span class="w"> </span>g<span class="w"> </span>interface<span class="w"> </span>post
+</code></pre></div>
+<p>The <code>PostService</code> is added to the <code>PostModule</code> automatically when it is generated.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">//...other imports</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">PostService</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./post.service'</span><span class="p">;</span>
+
+<span class="kd">@Module</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">providers</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">PostService</span><span class="p">],</span>
+<span class="p">})</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">PostModule</span><span class="w"> </span><span class="p">{}</span>
+</code></pre></div>
+<p>When it is done, four files have been created in the <em>src/post</em> folder, including a <em>spec</em> file for testing <code>PostService</code>.</p>
+<div class="highlight"><pre><span></span><code>post.interface.ts
+post.module.ts
+post.service.spec.ts
+post.service.ts
+</code></pre></div>
+<p>First, let's open <code>post.interface.ts</code> to model the <code>Post</code> entity.</p>
+<div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="nx">Post</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">id?</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">createdAt?</span><span class="o">:</span><span class="w"> </span><span class="kt">Date</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">updatedAt?</span><span class="o">:</span><span class="w"> </span><span class="kt">Date</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Add whatever fields you need to the interface above; here <code>id</code>, <code>createdAt</code>, and <code>updatedAt</code> are marked <em>optional</em> for now.</p>
+<p>Let's create a method in <code>PostService</code> to fetch all posts.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">@Injectable</span><span class="p">()</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">PostService</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">private</span><span class="w"> </span><span class="nx">posts</span><span class="o">:</span><span class="w"> </span><span class="kt">Post</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s1">'Generate a NestJS project'</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="s1">'content'</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">createdAt</span><span class="o">:</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">(),</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">2</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s1">'Create CRUD RESTful APIs'</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="s1">'content'</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">createdAt</span><span class="o">:</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">(),</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">3</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s1">'Connect to MongoDB'</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="s1">'content'</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">createdAt</span><span class="o">:</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">(),</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">  </span><span class="p">];</span>
+
+<span class="w">  </span><span class="nx">findAll</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="nx">Post</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kr">from</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>In this code, an array <code>posts</code> serves as the backing data store. The <code>findAll</code> method returns an <code>Observerable</code> created from the dummy <code>posts</code> we have declared.</p>
+<p>Add a test for this method: open <code>post.service.spec.ts</code> and add a new test case.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">describe</span><span class="p">(</span><span class="s1">'PostService'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">let</span><span class="w"> </span><span class="nx">service</span><span class="o">:</span><span class="w"> </span><span class="kt">PostService</span><span class="p">;</span>
+
+<span class="w">  </span><span class="nx">beforeEach</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">module</span><span class="o">:</span><span class="w"> </span><span class="kt">TestingModule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">Test</span><span class="p">.</span><span class="nx">createTestingModule</span><span class="p">({</span>
+<span class="w">      </span><span class="nx">providers</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">PostService</span><span class="p">],</span>
+<span class="w">    </span><span class="p">}).</span><span class="nx">compile</span><span class="p">();</span>
+
+<span class="w">    </span><span class="nx">service</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">module</span><span class="p">.</span><span class="nx">get</span><span class="o">&lt;</span><span class="nx">PostService</span><span class="o">&gt;</span><span class="p">(</span><span class="nx">PostService</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">'should be defined'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">service</span><span class="p">).</span><span class="nx">toBeDefined</span><span class="p">();</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">'getAllPosts should return 3 posts'</span><span class="p">,</span><span class="w"> </span><span class="nx">done</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">service</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">findAll</span><span class="p">()</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">pipe</span><span class="p">(</span><span class="nx">take</span><span class="p">(</span><span class="mf">3</span><span class="p">),</span><span class="w"> </span><span class="nx">toArray</span><span class="p">())</span>
+<span class="w">      </span><span class="p">.</span><span class="nx">subscribe</span><span class="p">({</span>
+<span class="w">        </span><span class="nx">next</span><span class="o">:</span><span class="w"> </span><span class="kt">data</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">length</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">3</span><span class="p">),</span>
+<span class="w">        </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">error</span><span class="p">),</span>
+<span class="w">        </span><span class="nx">complete</span><span class="o">:</span><span class="w"> </span><span class="kt">done</span><span class="p">(),</span>
+<span class="w">      </span><span class="p">});</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>As in Angular, the <code>beforeEach</code> hook prepares a <code>TestingModule</code> that assembles the resources required by the test.</p>
+<div class="admonition tip">
+<p class="admonition-title">Jest lifecycle hooks</p>
+<p>Just as JUnit 5 provides annotations like @BeforeEach, Jest offers similar hooks for preparing a test and cleaning up afterwards, such as <code>beforeAll, afterAll, beforeEache, afterEach</code> .</p>
+</div>
+<p>The newly added <code>it('getAllPosts should return 3 posts', done =&gt; {}</code> uses a <code>done</code> handler to signal that an asynchronous task has finished. This is very helpful when testing <code>Promise</code> or <code>Observerable</code> invocations.</p>
+<p>The <code>pipe</code> method accepts a series of RxJS operators for <code>processor</code> work such as filtering, transforming, or collecting; see the <a href="https://rxjs.dev/operator-decision-tree">RxJS official docs</a>.</p>
+<p>The <code>subscribe</code> method accepts a subscriber that handles the data stream; see the <a href="https://rxjs.dev/api/index/class/Subscriber">Subscriber API</a> for more details.</p>
+<p>Run the <code>npm run test</code> command in the project root to execute all tests.</p>
+<div class="highlight"><pre><span></span><code>❯<span class="w"> </span>npm<span class="w"> </span>run<span class="w"> </span><span class="nb">test</span>
+
+&gt;<span class="w"> </span>nestjs-sample@0.0.1<span class="w"> </span><span class="nb">test</span><span class="w"> </span>D:<span class="se">\h</span>antsylabs<span class="se">\n</span>estjs-sample
+&gt;<span class="w"> </span>jest
+
+...
+Time:<span class="w">        </span><span class="m">4</span>.563<span class="w"> </span>s,<span class="w"> </span>estimated<span class="w"> </span><span class="m">11</span><span class="w"> </span>s
+Ran<span class="w"> </span>all<span class="w"> </span><span class="nb">test</span><span class="w"> </span>suites.
+</code></pre></div>
+<p>Awesome, it works.</p>
+<div class="admonition tip">
+<p class="admonition-title">Watch mode</p>
+<p>If you want the tests to rerun automatically whenever the test code changes, use <code>npm run test:watch</code> instead.</p>
+</div>
+<p>Let's modify <code>findAll</code> slightly so that it accepts a keyword to filter the posts.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">@Injectable</span><span class="p">()</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">PostService</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">//...</span>
+<span class="w">  </span><span class="nx">findAll</span><span class="p">(</span><span class="nx">keyword?</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="nx">Post</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">keyword</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kr">from</span><span class="p">(</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">post</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">post</span><span class="p">.</span><span class="nx">title</span><span class="p">.</span><span class="nx">indexOf</span><span class="p">(</span><span class="nx">keyword</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">0</span><span class="p">),</span>
+<span class="w">      </span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kr">from</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Add another test that verifies filtering posts by keyword.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">it</span><span class="p">(</span><span class="s1">'getAllPosts with keyword should return 1 post'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">service</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">findAll</span><span class="p">(</span><span class="s1">'Generate'</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">pipe</span><span class="p">(</span><span class="nx">take</span><span class="p">(</span><span class="mf">3</span><span class="p">),</span><span class="w"> </span><span class="nx">toArray</span><span class="p">())</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">subscribe</span><span class="p">({</span>
+<span class="w">      </span><span class="nx">next</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">length</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">1</span><span class="p">),</span>
+<span class="w">      </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">error</span><span class="p">),</span>
+<span class="w">      </span><span class="nx">complete</span><span class="o">:</span><span class="w"> </span><span class="kt">done</span><span class="p">(),</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>With the keyword <em>Generate</em>, only one item will be emitted into the data stream. Run the test again — it passes.</p>
+<p>On to the next one. Create a <code>findById</code> method in the <code>PostService</code> class: when a post is found, return it; otherwise return the RxJS <code>EMPTY</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">findById</span><span class="p">(</span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="nx">Post</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">found</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="p">.</span><span class="nx">find</span><span class="p">(</span><span class="nx">post</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">post</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">id</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">found</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="k">of</span><span class="p">(</span><span class="nx">found</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">EMPTY</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Add a test for the case where a post is found.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">it</span><span class="p">(</span><span class="s1">'getPostById with existing id should return 1 post'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">service</span><span class="p">.</span><span class="nx">findById</span><span class="p">(</span><span class="mf">1</span><span class="p">).</span><span class="nx">subscribe</span><span class="p">({</span>
+<span class="w">    </span><span class="nx">next</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">id</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">1</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">title</span><span class="p">).</span><span class="nx">toEqual</span><span class="p">(</span><span class="s1">'Generate a NestJS project'</span><span class="p">);</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">error</span><span class="p">),</span>
+<span class="w">    </span><span class="nx">complete</span><span class="o">:</span><span class="w"> </span><span class="kt">done</span><span class="p">(),</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>When <code>findById</code> returns <code>EMPTY</code>, I first tried the same approach and asserted on the result in the <code>next</code> handler — but <code>next</code> is never called. I started a <a href="https://stackoverflow.com/questions/62208107/how-test-a-rxjs-empty-operater-using-jest">topic on stackoverflow</a>, and got two solutions for handling the <code>EMPTY</code> stream.</p>
+<p>The first solution utilizes the <em>testing</em> facility of RxJS: set up a <code>TestScheduler</code> for the test, and use <code>expectObservable</code> to assert against the data stream in <a href="https://rxjs-dev.firebaseapp.com/guide/testing/internal-marble-tests">marble diagrams</a>.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">beforeEach</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">testScheduler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">TestScheduler</span><span class="p">((</span><span class="nx">actual</span><span class="p">,</span><span class="w"> </span><span class="nx">expected</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// asserting the two objects are equal</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">actual</span><span class="p">).</span><span class="nx">toEqual</span><span class="p">(</span><span class="nx">expected</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="c1">// This test will actually run *synchronously*</span>
+<span class="nx">it</span><span class="p">(</span><span class="s1">'test complete for empty()'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">testScheduler</span><span class="p">.</span><span class="nx">run</span><span class="p">((</span><span class="nx">helpers</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">cold</span><span class="p">,</span><span class="w"> </span><span class="nx">expectObservable</span><span class="p">,</span><span class="w"> </span><span class="nx">expectSubscriptions</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">helpers</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">expectObservable</span><span class="p">(</span><span class="nx">service</span><span class="p">.</span><span class="nx">findById</span><span class="p">(</span><span class="mf">10001</span><span class="p">)).</span><span class="nx">toBe</span><span class="p">(</span><span class="s1">'|'</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>The second solution uses a hand-rolled signal to make sure the stream completed.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">it</span><span class="p">(</span><span class="s1">'getPostById with none existing id should return empty'</span><span class="p">,</span><span class="w"> </span><span class="nx">done</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nx">called</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">service</span><span class="p">.</span><span class="nx">findById</span><span class="p">(</span><span class="mf">10001</span><span class="p">).</span><span class="nx">subscribe</span><span class="p">({</span>
+<span class="w">        </span><span class="nx">next</span><span class="o">:</span><span class="w"> </span><span class="kt">data</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">data</span><span class="p">);</span>
+<span class="w">            </span><span class="nx">called</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="kt">error</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">error</span><span class="p">);</span>
+<span class="w">            </span><span class="nx">called</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">complete</span><span class="o">:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">expect</span><span class="p">(</span><span class="nx">called</span><span class="p">).</span><span class="nx">toBeFalsy</span><span class="p">();</span>
+<span class="w">            </span><span class="nx">done</span><span class="p">();</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">    </span><span class="p">});</span>
+</code></pre></div>
+<p>Another workaround converts the <code>EMPTY</code> stream to an array and asserts that it is empty in the <code>next</code> handler.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">it</span><span class="p">(</span><span class="s1">'getPostById with none existing id should return empty'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">service</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">findById</span><span class="p">(</span><span class="mf">10001</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">pipe</span><span class="p">(</span><span class="nx">toArray</span><span class="p">())</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">subscribe</span><span class="p">({</span>
+<span class="w">      </span><span class="nx">next</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">length</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">0</span><span class="p">),</span>
+<span class="w">      </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">error</span><span class="p">),</span>
+<span class="w">      </span><span class="nx">complete</span><span class="o">:</span><span class="w"> </span><span class="kt">done</span><span class="p">(),</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>OK, we have resolved the <code>emtpy</code> stream testing issue. Let's move on.</p>
+<p>Next, create a method that saves a new <code>Post</code> into the data store. Since the dummy storage is just an array, saving a <code>Post</code> only means appending it to the end of the existing <code>posts</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nx">save</span><span class="p">(</span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="kt">Post</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="nx">Post</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="nx">data</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">this.posts.length</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">createdAt</span><span class="o">:</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[...</span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="p">,</span><span class="w"> </span><span class="nx">post</span><span class="p">];</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kr">from</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="admonition info">
+<p class="admonition-title">Return value</p>
+<p>Here we return the whole new array as the result. In a real-world application, it is usually better to return the newly persisted object or the id of the new post.</p>
+</div>
+<p>Create a test for saving a new post that verifies the array grows by one and that <code>createdAt</code> is set on the new post.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">it</span><span class="p">(</span><span class="s1">'save should increase the length of posts'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">service</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">save</span><span class="p">({</span>
+<span class="w">      </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">4</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s1">'test title'</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="s1">'test content'</span><span class="p">,</span>
+<span class="w">    </span><span class="p">})</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">pipe</span><span class="p">(</span><span class="nx">toArray</span><span class="p">())</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">subscribe</span><span class="p">({</span>
+<span class="w">      </span><span class="nx">next</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">length</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">4</span><span class="p">);</span>
+<span class="w">        </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">[</span><span class="mf">3</span><span class="p">].</span><span class="nx">createdAt</span><span class="p">).</span><span class="nx">toBeTruthy</span><span class="p">();</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">error</span><span class="p">),</span>
+<span class="w">      </span><span class="nx">complete</span><span class="o">:</span><span class="w"> </span><span class="kt">done</span><span class="p">(),</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>Run <code>npm run test</code> again to make sure it works.</p>
+<p>Similarly, create an <code>update</code> method in the <code>PostService</code> class to change an existing post.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">update</span><span class="p">(</span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="kt">Post</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="nx">Post</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">post</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">post</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nx">post</span><span class="p">.</span><span class="nx">title</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">title</span><span class="p">;</span>
+<span class="w">            </span><span class="nx">post</span><span class="p">.</span><span class="nx">content</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">content</span><span class="p">;</span>
+<span class="w">            </span><span class="nx">post</span><span class="p">.</span><span class="nx">updatedAt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">();</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">post</span><span class="p">;</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kr">from</span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Create a test for the <code>update</code> method. In the test, we take the first item in the <code>posts</code> data store, update it, and finally verify the changes.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">it</span><span class="p">(</span><span class="s1">'update should change the content of post'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">service</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s1">'test title'</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="s1">'test content'</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">createdAt</span><span class="o">:</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">(),</span>
+<span class="w">    </span><span class="p">})</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">pipe</span><span class="p">(</span><span class="nx">take</span><span class="p">(</span><span class="mf">4</span><span class="p">),</span><span class="w"> </span><span class="nx">toArray</span><span class="p">())</span>
+<span class="w">    </span><span class="p">.</span><span class="nx">subscribe</span><span class="p">({</span>
+<span class="w">      </span><span class="nx">next</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">length</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">3</span><span class="p">);</span>
+<span class="w">        </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="nx">title</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="s1">'test title'</span><span class="p">);</span>
+<span class="w">        </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="nx">content</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="s1">'test content'</span><span class="p">);</span>
+<span class="w">        </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="nx">updatedAt</span><span class="p">).</span><span class="nx">not</span><span class="p">.</span><span class="nx">toBeNull</span><span class="p">();</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">error</span><span class="p">),</span>
+<span class="w">      </span><span class="nx">complete</span><span class="o">:</span><span class="w"> </span><span class="kt">done</span><span class="p">(),</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>Create a method to delete a post by id.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">deleteById</span><span class="p">(</span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="kt">boolean</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">idx</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="p">.</span><span class="nx">findIndex</span><span class="p">(</span><span class="nx">post</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">post</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">id</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">idx</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">            </span><span class="p">...</span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="p">.</span><span class="nx">slice</span><span class="p">(</span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="nx">idx</span><span class="p">),</span>
+<span class="w">            </span><span class="p">...</span><span class="k">this</span><span class="p">.</span><span class="nx">posts</span><span class="p">.</span><span class="nx">slice</span><span class="p">(</span><span class="nx">idx</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mf">1</span><span class="p">),</span>
+<span class="w">        </span><span class="p">];</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">of</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">of</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Create test cases in <code>post.service.test</code> to verify the functionality of the <code>deleteById</code> method.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">it</span><span class="p">(</span><span class="s1">'deleteById with existing id should return true'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">service</span><span class="p">.</span><span class="nx">deleteById</span><span class="p">(</span><span class="mf">1</span><span class="p">).</span><span class="nx">subscribe</span><span class="p">({</span>
+<span class="w">    </span><span class="nx">next</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">).</span><span class="nx">toBeTruthy</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">error</span><span class="p">),</span>
+<span class="w">    </span><span class="nx">complete</span><span class="o">:</span><span class="w"> </span><span class="kt">done</span><span class="p">(),</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="nx">it</span><span class="p">(</span><span class="s1">'deleteById with none existing id should return false'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">service</span><span class="p">.</span><span class="nx">deleteById</span><span class="p">(</span><span class="mf">10001</span><span class="p">).</span><span class="nx">subscribe</span><span class="p">({</span>
+<span class="w">    </span><span class="nx">next</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">).</span><span class="nx">toBeFalsy</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">error</span><span class="o">:</span><span class="w"> </span><span class="p">(</span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">error</span><span class="p">),</span>
+<span class="w">    </span><span class="nx">complete</span><span class="o">:</span><span class="w"> </span><span class="kt">done</span><span class="p">(),</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>OK, all the methods needed for CRUD functionality are ready; let's move on to the controller.</p>
+<h2 id="creating-postcontroller">Creating PostController</h2>
+<p>As in Spring WebMVC, a NestJS controller handles incoming requests from clients and sends the results back.</p>
+<p>Generate a controller using the <code>nest</code> command:</p>
+<div class="highlight"><pre><span></span><code>nest<span class="w"> </span>g<span class="w"> </span>co<span class="w"> </span>post
+</code></pre></div>
+<p>It adds two files to the <em>src/post</em> folder.</p>
+<div class="highlight"><pre><span></span><code>post.controller.spec.ts
+post.controller.ts
+</code></pre></div>
+<p><code>PostController</code> is also registered in <code>PostModule</code> automatically when it is generated.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">//...other imports</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">PostController</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./post.controller'</span><span class="p">;</span>
+
+<span class="kd">@Module</span><span class="p">({</span>
+<span class="w">  </span><span class="nx">controllers</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">PostController</span><span class="p">],</span>
+<span class="w">  </span><span class="nx">providers</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">PostService</span><span class="p">],</span>
+<span class="p">})</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">PostModule</span><span class="w"> </span><span class="p">{}</span>
+</code></pre></div>
+<p>Open the <em>post.controller.ts</em> file and flesh out the <code>PostController</code> class as planned.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">@Controller</span><span class="p">(</span><span class="s1">'posts'</span><span class="p">)</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">PostController</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kr">constructor</span><span class="p">(</span><span class="k">private</span><span class="w"> </span><span class="nx">postService</span><span class="o">:</span><span class="w"> </span><span class="kt">PostService</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="w">  </span><span class="kd">@Get</span><span class="p">(</span><span class="s1">''</span><span class="p">)</span>
+<span class="w">  </span><span class="nx">getAllPosts</span><span class="p">(</span><span class="kd">@Query</span><span class="p">(</span><span class="s1">'q'</span><span class="p">)</span><span class="w"> </span><span class="nx">keyword?</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="nx">BlogPost</span><span class="p">[]</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">postService</span><span class="p">.</span><span class="nx">findAll</span><span class="p">(</span><span class="nx">keyword</span><span class="p">).</span><span class="nx">pipe</span><span class="p">(</span><span class="nx">take</span><span class="p">(</span><span class="mf">10</span><span class="p">),</span><span class="w"> </span><span class="nx">toArray</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">@Get</span><span class="p">(</span><span class="s1">':id'</span><span class="p">)</span>
+<span class="w">  </span><span class="nx">getPostById</span><span class="p">(</span><span class="kd">@Param</span><span class="p">(</span><span class="s1">'id'</span><span class="p">,</span><span class="w"> </span><span class="nx">ParseIntPipe</span><span class="p">)</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="nx">BlogPost</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">postService</span><span class="p">.</span><span class="nx">findById</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">@Post</span><span class="p">(</span><span class="s1">''</span><span class="p">)</span>
+<span class="w">  </span><span class="nx">createPost</span><span class="p">(</span><span class="kd">@Body</span><span class="p">()</span><span class="w"> </span><span class="nx">post</span><span class="o">:</span><span class="w"> </span><span class="kt">BlogPost</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="nx">BlogPost</span><span class="p">[]</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">postService</span><span class="p">.</span><span class="nx">save</span><span class="p">(</span><span class="nx">post</span><span class="p">).</span><span class="nx">pipe</span><span class="p">(</span><span class="nx">toArray</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">@Put</span><span class="p">(</span><span class="s1">':id'</span><span class="p">)</span>
+<span class="w">  </span><span class="nx">updatePost</span><span class="p">(</span>
+<span class="w">    </span><span class="kd">@Param</span><span class="p">(</span><span class="s1">'id'</span><span class="p">,</span><span class="w"> </span><span class="nx">ParseIntPipe</span><span class="p">)</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">,</span>
+<span class="w">    </span><span class="kd">@Body</span><span class="p">()</span><span class="w"> </span><span class="nx">post</span><span class="o">:</span><span class="w"> </span><span class="kt">BlogPost</span><span class="p">,</span>
+<span class="w">  </span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="nx">BlogPost</span><span class="p">[]</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">postService</span><span class="p">.</span><span class="nx">update</span><span class="p">(</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">post</span><span class="p">).</span><span class="nx">pipe</span><span class="p">(</span><span class="nx">toArray</span><span class="p">());</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">@Delete</span><span class="p">(</span><span class="s1">':id'</span><span class="p">)</span>
+<span class="w">  </span><span class="nx">deletePostById</span><span class="p">(</span><span class="kd">@Param</span><span class="p">(</span><span class="s1">'id'</span><span class="p">,</span><span class="w"> </span><span class="nx">ParseIntPipe</span><span class="p">)</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Observable</span><span class="o">&lt;</span><span class="kt">boolean</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">postService</span><span class="p">.</span><span class="nx">deleteById</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>In the code above:</p>
+<ul>
+<li>In the <code>constructor</code>, <code>PostService</code> is declared as an argument; the <code>PostService</code> instance will be injected automatically.</li>
+<li>The <code>Controller</code> annotation marks the class as a controller and sets <code>/posts</code> as the base URI for all its methods.</li>
+<li>The <code>Get</code>, <code>Post</code>, <code>Put</code>, and <code>Delete</code> annotations map to the corresponding HTTP methods.</li>
+<li><code>@Param</code> binds path parameters (such as <code>:id</code>) to method arguments; note the <code>ParseIntPipe</code> applied as the second argument. Pipe is an Angular concept — here it is closer to Spring's converters and validators.</li>
+<li><code>@Body</code> parses the request body into a <code>Post</code> object.</li>
+</ul>
+<div class="admonition info">
+<p class="admonition-title">Decorators vs annotations</p>
+<p>In TypeScript, the <code>@Controller</code> syntax is called a <code>Decorator</code>. For those familiar with Spring WebMVC, the word <strong>annotation</strong> may be easier to understand.</p>
+</div>
+<p>Now let's add tests for <code>PostController</code>.</p>
+<p>Open <em>post.controller.spec.ts</em> and add the following tests.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">describe</span><span class="p">(</span><span class="s1">'Post Controller'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">let</span><span class="w"> </span><span class="nx">controller</span><span class="o">:</span><span class="w"> </span><span class="kt">PostController</span><span class="p">;</span>
+
+<span class="w">  </span><span class="nx">beforeEach</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">module</span><span class="o">:</span><span class="w"> </span><span class="kt">TestingModule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">Test</span><span class="p">.</span><span class="nx">createTestingModule</span><span class="p">({</span>
+<span class="w">      </span><span class="nx">providers</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">PostService</span><span class="p">],</span>
+<span class="w">      </span><span class="nx">controllers</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">PostController</span><span class="p">],</span>
+<span class="w">    </span><span class="p">}).</span><span class="nx">compile</span><span class="p">();</span>
+
+<span class="w">    </span><span class="nx">controller</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">module</span><span class="p">.</span><span class="nx">get</span><span class="o">&lt;</span><span class="nx">PostController</span><span class="o">&gt;</span><span class="p">(</span><span class="nx">PostController</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">'should be defined'</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">controller</span><span class="p">).</span><span class="nx">toBeDefined</span><span class="p">();</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">'GET on /posts should return all posts'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">posts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">controller</span><span class="p">.</span><span class="nx">getAllPosts</span><span class="p">().</span><span class="nx">toPromise</span><span class="p">();</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">posts</span><span class="p">.</span><span class="nx">length</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">3</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">'GET on /posts/1 should return one post '</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">controller</span><span class="p">.</span><span class="nx">getPostById</span><span class="p">(</span><span class="mf">1</span><span class="p">).</span><span class="nx">subscribe</span><span class="p">((</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">id</span><span class="p">).</span><span class="nx">toEqual</span><span class="p">(</span><span class="mf">1</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">done</span><span class="p">();</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">'POST on /posts should return all posts'</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">post</span><span class="o">:</span><span class="w"> </span><span class="kt">Post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">4</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s1">'test title'</span><span class="p">,</span><span class="w"> </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="s1">'test content'</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">posts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">controller</span><span class="p">.</span><span class="nx">createPost</span><span class="p">(</span><span class="nx">post</span><span class="p">).</span><span class="nx">toPromise</span><span class="p">();</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nx">posts</span><span class="p">.</span><span class="nx">length</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">4</span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">'PUT on /posts/1 should return all posts'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">post</span><span class="o">:</span><span class="w"> </span><span class="kt">Post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">4</span><span class="p">,</span><span class="w"> </span><span class="nx">title</span><span class="o">:</span><span class="w"> </span><span class="s1">'test title'</span><span class="p">,</span><span class="w"> </span><span class="nx">content</span><span class="o">:</span><span class="w"> </span><span class="s1">'test content'</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="nx">controller</span><span class="p">.</span><span class="nx">updatePost</span><span class="p">(</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nx">post</span><span class="p">).</span><span class="nx">subscribe</span><span class="p">((</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">.</span><span class="nx">length</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="mf">3</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="nx">title</span><span class="p">).</span><span class="nx">toEqual</span><span class="p">(</span><span class="s1">'test title'</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="nx">content</span><span class="p">).</span><span class="nx">toEqual</span><span class="p">(</span><span class="s1">'test content'</span><span class="p">);</span>
+<span class="w">      </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="nx">updatedAt</span><span class="p">).</span><span class="nx">toBeTruthy</span><span class="p">();</span>
+<span class="w">      </span><span class="nx">done</span><span class="p">();</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">'DELETE on /posts/1 should return true'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">controller</span><span class="p">.</span><span class="nx">deletePostById</span><span class="p">(</span><span class="mf">1</span><span class="p">).</span><span class="nx">subscribe</span><span class="p">((</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">).</span><span class="nx">toBeTruthy</span><span class="p">();</span>
+<span class="w">      </span><span class="nx">done</span><span class="p">();</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">  </span><span class="p">});</span>
+
+<span class="w">  </span><span class="nx">it</span><span class="p">(</span><span class="s1">'DELETE on /posts/1001 should return false'</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="nx">done</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">controller</span><span class="p">.</span><span class="nx">deletePostById</span><span class="p">(</span><span class="mf">1001</span><span class="p">).</span><span class="nx">subscribe</span><span class="p">((</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nx">expect</span><span class="p">(</span><span class="nx">data</span><span class="p">).</span><span class="nx">toBeFalsy</span><span class="p">();</span>
+<span class="w">      </span><span class="nx">done</span><span class="p">();</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+<p>Run the tests again and make sure everything passes.</p>
+<h2 id="run-the-application">Run the application</h2>
+<p>Now let's try running the application.</p>
+<p>Open a terminal, go to the project root, and execute the following command.</p>
+<div class="highlight"><pre><span></span><code>&gt;npm<span class="w"> </span>run<span class="w"> </span>start
+&gt;<span class="w"> </span>nestjs-sample@0.0.1<span class="w"> </span>start<span class="w"> </span>D:<span class="se">\h</span>antsylabs<span class="se">\n</span>estjs-sample
+&gt;<span class="w"> </span>nest<span class="w"> </span>start
+
+<span class="o">[</span>Nest<span class="o">]</span><span class="w"> </span><span class="m">9956</span><span class="w">   </span>-<span class="w"> </span><span class="m">06</span>/13/2020,<span class="w"> </span><span class="m">12</span>:04:50<span class="w"> </span>PM<span class="w">   </span><span class="o">[</span>NestFactory<span class="o">]</span><span class="w"> </span>Starting<span class="w"> </span>Nest<span class="w"> </span>application...
+<span class="o">[</span>Nest<span class="o">]</span><span class="w"> </span><span class="m">9956</span><span class="w">   </span>-<span class="w"> </span><span class="m">06</span>/13/2020,<span class="w"> </span><span class="m">12</span>:04:50<span class="w"> </span>PM<span class="w">   </span><span class="o">[</span>InstanceLoader<span class="o">]</span><span class="w"> </span>AppModule<span class="w"> </span>dependencies<span class="w"> </span>initialized<span class="w"> </span>+16ms
+<span class="o">[</span>Nest<span class="o">]</span><span class="w"> </span><span class="m">9956</span><span class="w">   </span>-<span class="w"> </span><span class="m">06</span>/13/2020,<span class="w"> </span><span class="m">12</span>:04:50<span class="w"> </span>PM<span class="w">   </span><span class="o">[</span>InstanceLoader<span class="o">]</span><span class="w"> </span>PostModule<span class="w"> </span>dependencies<span class="w"> </span>initialized<span class="w"> </span>+1ms
+<span class="o">[</span>Nest<span class="o">]</span><span class="w"> </span><span class="m">9956</span><span class="w">   </span>-<span class="w"> </span><span class="m">06</span>/13/2020,<span class="w"> </span><span class="m">12</span>:04:50<span class="w"> </span>PM<span class="w">   </span><span class="o">[</span>RoutesResolver<span class="o">]</span><span class="w"> </span>AppController<span class="w"> </span><span class="o">{}</span>:<span class="w"> </span>+10ms
+<span class="o">[</span>Nest<span class="o">]</span><span class="w"> </span><span class="m">9956</span><span class="w">   </span>-<span class="w"> </span><span class="m">06</span>/13/2020,<span class="w"> </span><span class="m">12</span>:04:50<span class="w"> </span>PM<span class="w">   </span><span class="o">[</span>RouterExplorer<span class="o">]</span><span class="w"> </span>Mapped<span class="w"> </span><span class="o">{</span>,<span class="w"> </span>GET<span class="o">}</span><span class="w"> </span>route<span class="w"> </span>+4ms
+<span class="o">[</span>Nest<span class="o">]</span><span class="w"> </span><span class="m">9956</span><span class="w">   </span>-<span class="w"> </span><span class="m">06</span>/13/2020,<span class="w"> </span><span class="m">12</span>:04:50<span class="w"> </span>PM<span class="w">   </span><span class="o">[</span>RoutesResolver<span class="o">]</span><span class="w"> </span>PostController<span class="w"> </span><span class="o">{</span>/posts<span class="o">}</span>:<span class="w"> </span>+1ms
+<span class="o">[</span>Nest<span class="o">]</span><span class="w"> </span><span class="m">9956</span><span class="w">   </span>-<span class="w"> </span><span class="m">06</span>/13/2020,<span class="w"> </span><span class="m">12</span>:04:50<span class="w"> </span>PM<span class="w">   </span><span class="o">[</span>RouterExplorer<span class="o">]</span><span class="w"> </span>Mapped<span class="w"> </span><span class="o">{</span>/posts,<span class="w"> </span>GET<span class="o">}</span><span class="w"> </span>route<span class="w"> </span>+1ms
+<span class="o">[</span>Nest<span class="o">]</span><span class="w"> </span><span class="m">9956</span><span class="w">   </span>-<span class="w"> </span><span class="m">06</span>/13/2020,<span class="w"> </span><span class="m">12</span>:04:50<span class="w"> </span>PM<span class="w">   </span><span class="o">[</span>RouterExplorer<span class="o">]</span><span class="w"> </span>Mapped<span class="w"> </span><span class="o">{</span>/posts/:id,<span class="w"> </span>GET<span class="o">}</span><span class="w"> </span>route<span class="w"> </span>+2ms
+<span class="o">[</span>Nest<span class="o">]</span><span class="w"> </span><span class="m">9956</span><span class="w">   </span>-<span class="w"> </span><span class="m">06</span>/13/2020,<span class="w"> </span><span class="m">12</span>:04:50<span class="w"> </span>PM<span class="w">   </span><span class="o">[</span>RouterExplorer<span class="o">]</span><span class="w"> </span>Mapped<span class="w"> </span><span class="o">{</span>/posts,<span class="w"> </span>POST<span class="o">}</span><span class="w"> </span>route<span class="w"> </span>+1ms
+<span class="o">[</span>Nest<span class="o">]</span><span class="w"> </span><span class="m">9956</span><span class="w">   </span>-<span class="w"> </span><span class="m">06</span>/13/2020,<span class="w"> </span><span class="m">12</span>:04:50<span class="w"> </span>PM<span class="w">   </span><span class="o">[</span>RouterExplorer<span class="o">]</span><span class="w"> </span>Mapped<span class="w"> </span><span class="o">{</span>/posts/:id,<span class="w"> </span>PUT<span class="o">}</span><span class="w"> </span>route<span class="w"> </span>+2ms
+<span class="o">[</span>Nest<span class="o">]</span><span class="w"> </span><span class="m">9956</span><span class="w">   </span>-<span class="w"> </span><span class="m">06</span>/13/2020,<span class="w"> </span><span class="m">12</span>:04:50<span class="w"> </span>PM<span class="w">   </span><span class="o">[</span>RouterExplorer<span class="o">]</span><span class="w"> </span>Mapped<span class="w"> </span><span class="o">{</span>/posts/:id,<span class="w"> </span>DELETE<span class="o">}</span><span class="w"> </span>route<span class="w"> </span>+2ms
+<span class="o">[</span>Nest<span class="o">]</span><span class="w"> </span><span class="m">9956</span><span class="w">   </span>-<span class="w"> </span><span class="m">06</span>/13/2020,<span class="w"> </span><span class="m">12</span>:04:50<span class="w"> </span>PM<span class="w">   </span><span class="o">[</span>NestApplication<span class="o">]</span><span class="w"> </span>Nest<span class="w"> </span>application<span class="w"> </span>successfully<span class="w"> </span>started<span class="w"> </span>+7ms
+</code></pre></div>
+<p>Once it is up, the application serves at http://localhost:3000.</p>
+<p>Let's test the exposed APIs via <code>curl</code>:</p>
+<div class="highlight"><pre><span></span><code>&gt;curl<span class="w"> </span>http://localhost:3000/posts
+<span class="o">[{</span><span class="s2">"id"</span>:1,<span class="s2">"title"</span>:<span class="s2">"Generate a NestJS project"</span>,<span class="s2">"content"</span>:<span class="s2">"content"</span>,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:21.920Z"</span><span class="o">}</span>,<span class="o">{</span><span class="s2">"id"</span>:2,<span class="s2">"title"</span>:<span class="s2">"Create CRUD RESTful APIs"</span>,<span class="s2">"content"</span>:<span class="s2">"content"</span>,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:21.920Z"</span><span class="o">}</span>,<span class="o">{</span><span class="s2">"id"</span>:3,<span class="s2">"title"</span>:<span class="s2">"Connect to MongoDB"</span>,<span class="s2">"content"</span>:<span class="s2">"content"</span>,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:21.920Z"</span><span class="o">}]</span>
+
+&gt;curl<span class="w"> </span>http://localhost:3000/posts/1
+<span class="o">{</span><span class="s2">"id"</span>:1,<span class="s2">"title"</span>:<span class="s2">"Generate a NestJS project"</span>,<span class="s2">"content"</span>:<span class="s2">"content"</span>,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:21.920Z"</span><span class="o">}</span>
+
+&gt;curl<span class="w"> </span>http://localhost:3000/posts<span class="w"> </span>-d<span class="w"> </span><span class="s2">"{\"title\":\"new post\",\"content\":\"content of my new post\"}"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type:application/json"</span><span class="w"> </span>-X<span class="w"> </span>POST
+<span class="o">[{</span><span class="s2">"id"</span>:1,<span class="s2">"title"</span>:<span class="s2">"Generate a NestJS project"</span>,<span class="s2">"content"</span>:<span class="s2">"content"</span>,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:21.920Z"</span><span class="o">}</span>,<span class="o">{</span><span class="s2">"id"</span>:2,<span class="s2">"title"</span>:<span class="s2">"Create CRUD RESTful APIs"</span>,<span class="s2">"content"</span>:<span class="s2">"content"</span>,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:21.920Z"</span><span class="o">}</span>,<span class="o">{</span><span class="s2">"id"</span>:3,<span class="s2">"title"</span>:<span class="s2">"Connect to MongoDB"</span>,<span class="s2">"content"</span>:<span class="s2">"content"</span>,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:21.920Z"</span><span class="o">}</span>,<span class="o">{</span><span class="s2">"title"</span>:<span class="s2">"new post"</span>,<span class="s2">"content"</span>:<span class="s2">"content of my new post"</span>,<span class="s2">"id"</span>:4,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:52.526Z"</span><span class="o">}]</span>
+
+&gt;curl<span class="w"> </span>http://localhost:3000/posts/1<span class="w"> </span>-d<span class="w"> </span><span class="s2">"{\"title\":\"updated post\",\"content\":\"content of my upated post\"}"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type:application/json"</span><span class="w"> </span>-X<span class="w"> </span>PUT
+<span class="o">[{</span><span class="s2">"id"</span>:1,<span class="s2">"title"</span>:<span class="s2">"updated post"</span>,<span class="s2">"content"</span>:<span class="s2">"content of my upated post"</span>,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:21.920Z"</span>,<span class="s2">"updatedAt"</span>:<span class="s2">"2020-06-13T04:21:08.259Z"</span><span class="o">}</span>,<span class="o">{</span><span class="s2">"id"</span>:2,<span class="s2">"title"</span>:<span class="s2">"Create CRUD RESTful APIs"</span>,<span class="s2">"content"</span>:<span class="s2">"content"</span>,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:21.920Z"</span><span class="o">}</span>,<span class="o">{</span><span class="s2">"id"</span>:3,<span class="s2">"title"</span>:<span class="s2">"Connect to MongoDB"</span>,<span class="s2">"content"</span>:<span class="s2">"content"</span>,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:21.920Z"</span><span class="o">}</span>,<span class="o">{</span><span class="s2">"title"</span>:<span class="s2">"new post"</span>,<span class="s2">"content"</span>:<span class="s2">"content of my new post"</span>,<span class="s2">"id"</span>:4,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:52.526Z"</span><span class="o">}]</span>
+
+&gt;curl<span class="w"> </span>http://localhost:3000/posts/1<span class="w"> </span>-X<span class="w"> </span>DELETE
+<span class="nb">true</span>
+
+&gt;curl<span class="w"> </span>http://localhost:3000/posts
+<span class="o">[{</span><span class="s2">"id"</span>:2,<span class="s2">"title"</span>:<span class="s2">"Create CRUD RESTful APIs"</span>,<span class="s2">"content"</span>:<span class="s2">"content"</span>,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:21.920Z"</span><span class="o">}</span>,<span class="o">{</span><span class="s2">"id"</span>:3,<span class="s2">"title"</span>:<span class="s2">"Connect to MongoDB"</span>,<span class="s2">"content"</span>:<span class="s2">"content"</span>,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:21.920Z"</span><span class="o">}</span>,<span class="o">{</span><span class="s2">"title"</span>:<span class="s2">"new post"</span>,<span class="s2">"content"</span>:<span class="s2">"content of my new post"</span>,<span class="s2">"id"</span>:4,<span class="s2">"createdAt"</span>:<span class="s2">"2020-06-13T04:20:52.526Z"</span><span class="o">}]</span>
+</code></pre></div>
+<p>In the next post, we will connect to a real database to replace the dummy data store.</p>
+<p>Grab <a href="https://github.com/hantsy/nestjs-sample">the source code from my GitHub</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
